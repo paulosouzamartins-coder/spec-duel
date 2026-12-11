@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Spectromancer ÷3 - Simulador</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="cartas.css">
+<style>
+  :root { --bg:#16181d; --panel:#1f2229; --panel2:#262a33; --line:#363b47; --txt:#e8eaee; --dim:#9aa1af; --good:#4caf50; --bad:#e5534b; --acc:#e0b040; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--txt); font:14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  button, select, input { font:inherit; color:var(--txt); background:var(--panel2); border:1px solid var(--line); border-radius:6px; padding:6px 12px; }
+  button { cursor:pointer; } button:hover:not(:disabled) { border-color:#5a6174; } button:disabled { opacity:.45; cursor:default; }
+  button.primary { background:#2e7d32; border-color:#2e7d32; font-weight:600; }
+  #top { display:flex; flex-wrap:wrap; gap:10px; align-items:center; padding:8px 14px; background:#101216; border-bottom:1px solid var(--line); }
+  #top h1 { font-size:16px; margin:0 8px 0 0; } #turninfo { color:var(--dim); flex:1; min-width:160px; }
+  #app { display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:12px; padding:12px; align-items:start; }
+  @media (max-width:980px) { #app { grid-template-columns:1fr; } }
+  .pbar { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:8px 12px; display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; }
+  .pbar.turn { border-color:var(--acc); box-shadow:0 0 0 1px var(--acc) inset; }
+  .pname { font-weight:700; min-width:130px; } .pname small { display:block; color:var(--dim); font-weight:400; }
+  .hp { position:relative; width:190px; height:22px; background:#2a1d1d; border:1px solid #5a2f2f; border-radius:11px; overflow:hidden; }
+  .hp i { position:absolute; inset:0 auto 0 0; background:linear-gradient(#d9534f,#a52a2a); transition:width .35s; }
+  .hp b { position:absolute; inset:0; text-align:center; line-height:22px; font-size:13px; text-shadow:0 1px 2px #000; }
+  .pows { display:flex; flex-wrap:wrap; gap:6px; }
+  .pw { border:1px solid; border-radius:14px; padding:1px 9px; background:rgba(255,255,255,.04); font-size:13px; white-space:nowrap; }
+  .pw b { font-size:15px; } .pw small { color:var(--dim); }
+  .badge { background:#3a2f12; color:var(--acc); border:1px solid #6a5420; border-radius:10px; padding:0 8px; font-size:12px; }
+  #board { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px; margin:8px 0; padding:8px; background:#12141a; border:1px solid var(--line); border-radius:10px; }
+  .slot { position:relative; min-height:128px; border:1px dashed #333a48; border-radius:8px; display:flex; }
+  .slot.top { align-items:stretch; } .slot.sep { margin-bottom:10px; }
+  .slot.tg { border:2px solid var(--acc); cursor:pointer; animation:pulse 1s infinite; } .slot.tg:hover { background:rgba(224,176,64,.18); }
+  @keyframes pulse { 50% { box-shadow:0 0 10px var(--acc); } }
+  .cr { flex:1; margin:2px; border-radius:7px; border:2px solid var(--c); background:#1c1f26; display:flex; flex-direction:column; overflow:hidden; min-width:0; }
+  .cr.mine { box-shadow:0 0 0 1px rgba(76,175,80,.45) inset; } .cr.theirs { box-shadow:0 0 0 1px rgba(229,83,75,.45) inset; }
+  .cr .cn { background:var(--c); color:var(--ct); font:700 11px/1.15 system-ui; padding:2px 4px; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .cr .cart { flex:1; min-height:44px; position:relative; background:#2a2d35; overflow:hidden; }
+  .cr .cart img { width:100%; height:100%; object-fit:cover; display:block; position:absolute; inset:0; }
+  .cr .cart .ph { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:rgba(255,255,255,.18); font-size:24px; }
+  .cr .cart.missing .ph::after { content:attr(data-i); }
+  .cr .cs { display:flex; justify-content:space-between; align-items:center; padding:2px 5px; background:#12141a; font-weight:700; }
+  .cr .a { color:#ffcf66; } .cr .a.up { color:#6ee07a; } .cr .a.dn { color:#ff8a80; } .cr .l { color:#ff9d9d; } .cr .l.dmg { color:#ff5a5a; }
+  .cr .ic { position:absolute; top:2px; right:3px; font-size:12px; text-shadow:0 0 3px #000; z-index:2; }
+  .cr .tok { position:absolute; top:2px; left:3px; font-size:11px; background:rgba(0,0,0,.6); border-radius:8px; padding:0 4px; z-index:2; }
+  .slot { overflow:visible; }
+  .cr { transition:transform .18s ease, box-shadow .18s; position:relative; }
+  .cr.lunge-up { transform:translateY(-46%) scale(1.12); z-index:20; box-shadow:0 0 16px 4px rgba(255,200,80,.85); }
+  .cr.lunge-down { transform:translateY(46%) scale(1.12); z-index:20; box-shadow:0 0 16px 4px rgba(255,200,80,.85); }
+  .cr.hit { animation:shake .35s; } .cr.hit::after { content:''; position:absolute; inset:0; background:rgba(255,40,40,.45); animation:fadeout .5s forwards; z-index:3; pointer-events:none; }
+  .cr.dying { animation:shake .35s; }
+  @keyframes shake { 0%,100% { transform:translateX(0); } 20% { transform:translateX(-5px); } 40% { transform:translateX(5px); } 60% { transform:translateX(-3px); } 80% { transform:translateX(3px); } }
+  @keyframes fadeout { to { opacity:0; } }
+  .float { position:absolute; left:50%; top:30%; transform:translateX(-50%); font:900 22px/1 system-ui; color:#ff4d4d; text-shadow:0 0 4px #000, 0 0 8px #000; z-index:30; pointer-events:none; animation:floatup 1s forwards; }
+  .float.pl { top:auto; left:auto; right:8px; position:absolute; font-size:20px; }
+  .float.heal { color:#6ee07a; }
+  @keyframes floatup { 0% { opacity:0; margin-top:10px; } 15% { opacity:1; } 100% { opacity:0; margin-top:-34px; } }
+  .hp.flash { animation:shake .35s; box-shadow:0 0 10px #ff4d4d; }
+  #midbar { display:flex; gap:10px; align-items:center; justify-content:center; color:var(--dim); font-size:12px; margin:2px 0; }
+  #hand { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:8px 10px; margin-top:8px; }
+  #handhead { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:6px; } #hint { color:var(--acc); flex:1; min-width:180px; }
+  .hcols { display:grid; gap:8px; align-items:start; }
+  .hcol { display:flex; flex-direction:column; gap:5px; min-width:0; }
+  .hhead { border:2px solid var(--c); border-radius:8px; background:linear-gradient(#262b36,#1a1d25); text-align:center; padding:3px 4px 4px; }
+  .hhead .hl { font-size:12px; font-weight:700; color:var(--c); text-transform:uppercase; letter-spacing:.5px; }
+  .hhead .hv { font:800 26px/1.05 system-ui; color:#fff; } .hhead .hv small { font-size:12px; font-weight:600; color:var(--dim); }
+  .hc { position:relative; height:74px; border-radius:7px; border:2px solid var(--c); background:#1c1f26; cursor:pointer; overflow:hidden; }
+  .hc:hover { filter:brightness(1.15); } .hc.off { opacity:.42; filter:grayscale(.35); } .hc.sel { outline:2px solid var(--acc); box-shadow:0 0 10px var(--acc); }
+  .hc .hart { position:absolute; inset:0; background:radial-gradient(ellipse at 50% 35%, var(--c) -30%, #15171d 85%); }
+  .hc .hart img { width:100%; height:100%; object-fit:cover; display:block; }
+  .hc .hshade { position:absolute; inset:0; background:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,0) 38%,rgba(0,0,0,.82)); }
+  .hc .hn { position:absolute; left:5px; right:30px; top:3px; font:700 11.5px/1.15 system-ui; color:#fff; text-shadow:0 1px 3px #000,0 0 5px #000; }
+  .hc .hs { position:absolute; left:5px; right:5px; bottom:3px; font:700 11px/1 system-ui; color:#fff; text-shadow:0 1px 3px #000; display:flex; justify-content:space-between; }
+  .hc .hs .a { color:#ffcf66; } .hc .hs .l { color:#ff9d9d; }
+  .hc .hco { position:absolute; top:3px; right:3px; min-width:22px; height:22px; border-radius:50%; background:var(--c); color:var(--ct); border:1.5px solid rgba(255,255,255,.7); font:800 13px/19px system-ui; text-align:center; box-shadow:0 0 4px #000; }
+  .hc .hco.up { outline:2px solid var(--bad); } .hc .hco.dn { outline:2px solid var(--good); }
+  #side { position:sticky; top:8px; display:flex; flex-direction:column; gap:10px; max-height:calc(100vh - 16px); }
+  @media (max-width:980px) { #side { position:static; max-height:none; } }
+  #preview { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px; text-align:center; min-height:140px; }
+  #preview .holder { display:inline-block; zoom:1.22; text-align:left; } #pvtxt { margin-top:6px; font-size:13px; text-align:left; color:var(--dim); }
+  #pvtxt b { color:var(--txt); } .pvempty { color:var(--dim); padding:40px 10px; }
+  #log { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:8px 10px; overflow-y:auto; font-size:12.5px; flex:1; min-height:160px; max-height:44vh; }
+  #log div { padding:1px 0; color:#c4c9d4; } #log .turn { color:var(--acc); font-weight:700; margin-top:5px; border-top:1px solid var(--line); padding-top:4px; } #log .win { color:var(--good); font-weight:700; }
+  .modal { position:fixed; inset:0; background:rgba(0,0,0,.72); display:none; align-items:center; justify-content:center; z-index:50; padding:14px; }
+  .modal.show { display:flex; } .box { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px 22px; max-width:760px; width:100%; max-height:92vh; overflow-y:auto; }
+  .box h2 { margin:0 0 10px; font-size:18px; } .box h3 { margin:14px 0 4px; font-size:14px; color:var(--acc); } .box p, .box li { color:#cfd3dc; } .box ul { margin:4px 0; padding-left:20px; }
+  .frm { display:grid; grid-template-columns:150px 1fr; gap:8px 12px; align-items:center; } .frm label { color:var(--dim); } .frm .full { grid-column:1/-1; }
+  .frm select, .frm input[type=number] { width:100%; } .row { display:flex; gap:10px; justify-content:flex-end; margin-top:16px; }
+  #winbox { text-align:center; } #winbox h2 { font-size:26px; }
+</style>
+</head>
+<body>
+<div id="top">
+  <h1>Spectromancer ÷3 · Simulador</h1>
+  <span id="turninfo"></span>
+  <label style="color:var(--dim)">Velocidade <select id="speed"><option value="250">rápida</option><option value="700" selected>normal</option><option value="1400">lenta</option></select></label>
+  <button id="bRules">Regras e notas</button>
+  <button id="bNew">Novo jogo</button>
+</div>
+
+<div id="app">
+  <div id="main">
+    <div class="pbar" id="pb1"></div>
+    <div id="board"></div>
+    <div class="pbar" id="pb0"></div>
+    <div id="hand">
+      <div id="handhead"><b id="handtitle">Mão</b><span id="hint"></span>
+        <button id="bCancel" style="display:none">Cancelar (Esc)</button>
+        <button id="bPass" class="primary">Encerrar turno</button></div>
+      <div id="handbody"></div>
+    </div>
+  </div>
+  <aside id="side">
+    <div id="preview"><div class="pvempty">Passe o mouse sobre uma carta ou criatura para ver os detalhes.</div></div>
+    <div id="log"></div>
+  </aside>
+</div>
+
+<div class="modal" id="mSetup"><div class="box">
+  <h2>Nova partida</h2>
+  <div class="frm">
+    <label>Modo</label><select id="fMode"><option value="ai">Você (Jogador 1) contra a IA</option><option value="hot">Dois jogadores na mesma tela</option><option value="aivai">IA contra IA (assistir)</option></select>
+    <label>Classe do Jogador 1</label><select id="fC0"></select>
+    <label>Classe do Jogador 2</label><select id="fC1"></select>
+    <label>Cartas</label><select id="fSel"><option value="random">Aleatórias: 4 por escola (20 cartas), como no jogo</option><option value="all">Todas as cartas das 5 escolas (para testar)</option></select>
+    <label>Quem começa</label><select id="fFirst"><option value="rand">Aleatório</option><option value="0">Jogador 1</option><option value="1">Jogador 2</option></select>
+    <label>Vida inicial</label><input type="number" id="fLife" value="20" min="5" max="99">
+    <label>Poder inicial</label><input type="number" id="fStart" value="0" min="0" max="20">
+    <label>Crescimento base</label><input type="number" id="fGrow" value="1" min="0" max="5">
+    <label>Compensação do 2º jogador</label><select id="fComp"><option value="0">nenhuma</option><option value="1" selected>+1 de poder em tudo no início</option><option value="2">+2 de poder em tudo no início</option></select>
+    <label>Habilidades das Bestas</label><select id="fAbil"><option value="0" selected>gastam a ação do turno (como uma carta)</option><option value="1">não gastam a ação (grátis, só custam poder)</option></select>
+  </div>
+  <p style="font-size:12px;color:var(--dim);margin-top:10px">As classes têm 4 elementos (Fogo, Água, Ar, Terra) + 1 escola própria. Vida 20 = 60 ÷ 3.</p>
+  <div class="row"><button id="bRulesFromSetup">Ver regras</button><button class="primary" id="bStart">Começar</button></div>
+</div></div>
+
+<div class="modal" id="mWin"><div class="box" id="winbox"><h2 id="winTitle"></h2><p id="winSub"></p>
+  <div class="row" style="justify-content:center"><button id="bAgain" class="primary">Jogar de novo (mesma config)</button><button id="bSetup2">Configurar</button><button id="bClose">Ver o tabuleiro</button></div></div></div>
+
+<div class="modal" id="mRules"><div class="box">
+  <h2>Regras implementadas e suposições</h2>
+  <h3>Como se joga</h3>
+  <ul>
+    <li><b>Objetivo:</b> zerar a vida do oponente (20 no início, que é 60 ÷ 3).</li>
+    <li><b>Cada jogador</b> tem 5 escolas de poder: Fogo, Água, Ar, Terra + a escola da sua classe. No modo aleatório você recebe 4 cartas por escola (uma de cada nível); no modo "todas" recebe todas. As cartas nunca acabam: pode jogar a mesma de novo.</li>
+    <li><b>Início do turno:</b> cada poder cresce em 1 (mais bônus de criaturas), depois acontecem os efeitos "no início do turno".</li>
+    <li><b>Você joga 1 carta por turno</b>, pagando o custo com o poder da escola (o poder é gasto). Criatura vai para uma faixa vazia (6 faixas); feitiço faz efeito na hora.</li>
+    <li><b>Depois da carta, todas as suas criaturas atacam</b>, da esquerda para a direita. O atacante bate na criatura da faixa oposta (sem contra-ataque); se a faixa oposta está vazia, bate no jogador. Criaturas recém-invocadas só atacam no turno seguinte (exceções nas cartas).</li>
+    <li>Depois dos ataques, os efeitos de "fim do turno". Se você não jogar nada, pode encerrar o turno com o botão.</li>
+  </ul>
+  <h3>Versão ÷3</h3>
+  <ul>
+    <li>Vida, ataque e dano foram divididos por 3 (arredondando para o mais próximo, mínimo 1). Poderes, custos e crescimento <b>não</b>.</li>
+    <li>Cartas com ★ foram ajustadas à mão. Ver a lista em <code>cartas_div3.html</code>.</li>
+    <li>Crescimento permanente de ataque (Urso Zangadíssimo, Carniçal, Zelote, Carcaju, Golem etc.) usa <b>pontos de crescimento</b> (ícone 🌱 na criatura): ataque = (valor original + pontos) ÷ 3, arredondado.</li>
+    <li>Ataque dos Elementais e dano ligado a poder, custo ou contagem = valor ÷ 3, arredondado para cima.</li>
+  </ul>
+  <h3>Suposições minhas (não confirmadas nas regras oficiais)</h3>
+  <ul>
+    <li>Poder inicial 0 e o crescimento acontece no <i>início</i> do seu turno (1º turno = 1 de poder). Todos configuráveis ao iniciar.</li>
+    <li><b>Compensação do 2º jogador:</b> nos meus testes IA × IA, quem começa vencia ~63% das vezes sem compensação e ~49% com +1 de poder inicial para o 2º jogador. Por isso é o padrão.</li>
+    <li>Habilidades das Bestas aparecem na mão (quando a besta está em jogo) e gastam a ação do turno. Dá para mudar na configuração.</li>
+    <li>"Pular o próximo turno" cancela a carta, o ataque e os efeitos do turno, mas o poder ainda cresce.</li>
+    <li>Protetor Arbóreo reduz o dano de feitiços inimigos ao dono e às criaturas dele. Vida do jogador não passa do máximo ao curar.</li>
+    <li>Efeitos de vários "ataques adicionais" (Monumento à Fúria, Sacerdotisa dos Instantes, Adestrador de Golens) são aplicados por criatura.</li>
+    <li>Tudo foi testado automaticamente (milhares de partidas sem erro), mas pode haver detalhes diferentes do jogo original.</li>
+  </ul>
+  <div class="row"><button class="primary" id="bRulesClose">Fechar</button></div>
+</div></div>
+
+<script src="dados_cartas.js"></script>
+<script src="motor.js"></script>
+<script src="cartas_ui.js"></script>
+<script>
+const E = ENGINE, { SCHOOLS, BY_ID, CLASSES, ELEMENTS, fill } = SPEC;
+const $ = id => document.getElementById(id);
+const PW_LABEL = { Blood: 'Sangue', Worship: 'Adoração' };
+const PW_SCHOOL = { Blood: 'Vampiric', Worship: 'Cult' };
+const pwLabel = p => PW_LABEL[p] || SCHOOLS[p].pt;
+const pwColor = p => SCHOOLS[PW_SCHOOL[p] || p].color;
+let busy = false, G = null, cfg = null, pending = null, timer = null, speed = 700, lastCfg = null, logShown = 0;
+
+/* ------------------------ configuração ------------------------ */
+['fC0', 'fC1'].forEach((id, i) => {
+  $(id).innerHTML = CLASSES.map(c => '<option value="' + c.id + '">' + c.pt + ' (' + SCHOOLS[c.school].pt + ') — ' + c.desc + '</option>').join('');
+  $(id).selectedIndex = i === 0 ? 0 : 1;
+});
+try { const s = JSON.parse(localStorage.getItem('spec_cfg') || 'null'); if (s) for (const k in s) if ($(k)) $(k).value = s[k]; } catch (e) {}
+const FIELDS = ['fMode', 'fC0', 'fC1', 'fSel', 'fFirst', 'fLife', 'fStart', 'fGrow', 'fComp', 'fAbil'];
+function readCfg() {
+  const o = {}; FIELDS.forEach(f => o[f] = $(f).value);
+  try { localStorage.setItem('spec_cfg', JSON.stringify(o)); } catch (e) {}
+  const mode = o.fMode;
+  return {
+    life: +o.fLife || 20, startPower: +o.fStart || 0, baseGrowth: +o.fGrow, compensate: +o.fComp || 0, selection: o.fSel, abilityFree: o.fAbil === '1',
+    classes: [o.fC0, o.fC1], first: o.fFirst === 'rand' ? (Math.random() < .5 ? 0 : 1) : +o.fFirst,
+    names: mode === 'ai' ? ['Você', 'IA'] : mode === 'hot' ? ['Jogador 1', 'Jogador 2'] : ['IA 1', 'IA 2'],
+    humans: mode === 'ai' ? [true, false] : mode === 'hot' ? [true, true] : [false, false]
+  };
+}
+function startGame(c) {
+  clearTimeout(timer); busy = false; pending = null; logShown = 0; $('log').innerHTML = '';
+  cfg = c; lastCfg = c; G = E.newGame(Object.assign({}, c, { fx: true }));
+  ['mSetup', 'mWin'].forEach(m => $(m).classList.remove('show'));
+  driver();
+}
+$('bStart').onclick = () => startGame(readCfg());
+$('bNew').onclick = () => { clearTimeout(timer); $('mSetup').classList.add('show'); };
+$('bSetup2').onclick = () => { $('mWin').classList.remove('show'); $('mSetup').classList.add('show'); };
+$('bAgain').onclick = () => { const c = Object.assign({}, lastCfg); c.first = Math.random() < .5 ? 0 : 1; startGame(c); };
+$('bClose').onclick = () => $('mWin').classList.remove('show');
+$('bRules').onclick = $('bRulesFromSetup').onclick = () => $('mRules').classList.add('show');
+$('bRulesClose').onclick = () => $('mRules').classList.remove('show');
+$('speed').onchange = () => { speed = +$('speed').value; };
+
+/* ------------------------ fluxo ------------------------ */
+function guard(pi) { const n = G.n; return () => G && G.winner == null && G.n === n && G.turn === pi; }
+function driver() {
+  clearTimeout(timer); render();
+  if (G.winner != null) { showWinner(); return; }
+  const pi = G.turn, ok = guard(pi);
+  if (cfg.humans[pi]) {
+    if (E.actionsLeft(G, pi) === 0) timer = setTimeout(() => { if (ok()) runEnd(); }, speed);
+    return;
+  }
+  timer = setTimeout(() => {
+    if (!ok()) return;
+    if (E.actionsLeft(G, pi) > 0) { const m = E.aiPick(G, pi); if (m && E.play(G, pi, m.id, m.t)) { driver(); return; } }
+    const P = G.P[pi]; if (P.played === 0) E.pass(G, pi, true); else { P.left = P.xs = P.xc = 0; }
+    runEnd();
+  }, speed);
+}
+/* ---- ataques animados: uma criatura por vez ---- */
+function rowIdx(p, s) { return (p === 1 ? 0 : E.SL) + s; }
+function withState(st, f) { const real = G; G = st; try { f(); } finally { G = real; } }
+function applyFx(fx) {
+  const slots = $('board').children;
+  fx.forEach(e => {
+    if (e.k === 'c') {
+      const sl = slots[rowIdx(e.p, e.s)]; if (!sl) return;
+      const t = e.heal ? null : sl.querySelector('.cr'); if (t) { t.classList.remove('hit'); void t.offsetWidth; t.classList.add('hit'); }
+      const f = CARDUI.el('div', 'float' + (e.heal ? ' heal' : ''), e.heal ? '+' + -e.d : '−' + e.d); sl.appendChild(f); setTimeout(() => f.remove(), 1000);
+    } else {
+      const bar = $(e.p === 0 ? 'pb0' : 'pb1'), hp = bar.querySelector('.hp'); if (!hp) return;
+      if (!e.heal) hp.classList.add('flash'); setTimeout(() => hp.classList.remove('flash'), 400);
+      const f = CARDUI.el('div', 'float pl' + (e.heal ? ' heal' : ''), e.heal ? '+' + -e.d : '−' + e.d); hp.appendChild(f); setTimeout(() => f.remove(), 1000);
+    }
+  });
+}
+function runEnd() {
+  clearTimeout(timer); busy = true;
+  const n = G.n, pi = G.turn, ok = () => G && G.winner == null && G.n === n && G.turn === pi;
+  E.attackBegin(G); render();
+  const lunge = Math.round(speed * 0.45), rest = Math.round(speed * 0.55);
+  const step = () => {
+    if (!ok()) { busy = false; driver(); return; }
+    const pre = E.cloneG(G); G.fx = [];
+    const r = E.attackNext(G);
+    if (!r) { E.attackEnd(G); const fx = G.fx; G.fx = []; busy = false; driver(); applyFx(fx); return; }
+    // fase 1: tabuleiro ANTES do golpe, com o atacante avançando
+    withState(pre, () => { pbar(0); pbar(1); renderBoard(); });
+    const tl = $('board').children[rowIdx(r.p, r.s)]?.querySelector('.cr');
+    if (tl) tl.classList.add(r.p === 0 ? 'lunge-up' : 'lunge-down');
+    timer = setTimeout(() => {
+      // fase 2: impacto -> estado real com números flutuantes
+      const fx = G.fx; G.fx = []; render(); applyFx(fx);
+      if (G.winner != null) { busy = false; timer = setTimeout(driver, rest); return; }
+      timer = setTimeout(step, fx.length ? rest : Math.round(rest * 0.4));
+    }, lunge);
+  };
+  timer = setTimeout(step, Math.round(speed * 0.3));
+}
+function showWinner() {
+  const w = G.P[G.winner], humanWon = cfg.humans[G.winner] && !(cfg.humans[0] && cfg.humans[1]);
+  $('winTitle').textContent = (cfg.humans[0] && !cfg.humans[1]) ? (G.winner === 0 ? 'Você venceu!' : 'A IA venceu') : w.name + ' venceu!';
+  $('winSub').textContent = 'Turno ' + G.n + ' · ' + G.P[0].name + ' ' + Math.max(0, G.P[0].hp) + ' × ' + Math.max(0, G.P[1].hp) + ' ' + G.P[1].name;
+  setTimeout(() => $('mWin').classList.add('show'), 500);
+}
+function viewer() { return cfg.humans[G.turn] ? G.turn : (cfg.humans[0] ? 0 : (cfg.humans[1] ? 1 : 0)); }
+function isMyAction() { return !busy && G.winner == null && cfg.humans[G.turn]; }
+
+/* ------------------------ interação ------------------------ */
+function onHand(id) {
+  if (!isMyAction()) return; const pi = G.turn;
+  if (pending && pending.id === id) { pending = null; render(); return; }
+  if (!E.canPlay(G, pi, id)) { flash('Não dá para jogar agora: sem poder, sem alvo ou sem ações.'); return; }
+  const tg = E.targetsFor(G, pi, id);
+  if (tg[0] === null) { pending = null; E.play(G, pi, id, null); driver(); return; }
+  pending = { id, targets: tg }; render();
+}
+function onSlot(p, s) {
+  if (!pending || !isMyAction()) return;
+  if (!pending.targets.some(t => t.p === p && t.s === s)) return;
+  const id = pending.id; pending = null; E.play(G, G.turn, id, { p, s }); driver();
+}
+function cancel() { pending = null; render(); }
+$('bCancel').onclick = cancel;
+document.addEventListener('keydown', e => { if (e.key === 'Escape') cancel(); });
+$('bPass').onclick = () => { if (!isMyAction()) return; pending = null; E.pass(G, G.turn, true); runEnd(); };
+let flashT; function flash(m) { $('hint').textContent = m; clearTimeout(flashT); flashT = setTimeout(render, 2200); }
+
+/* ------------------------ desenho ------------------------ */
+function previewCard(k, c) {
+  const pv = $('preview'); pv.innerHTML = '';
+  const holder = CARDUI.el('div', 'holder'); holder.appendChild(CARDUI.buildCard(k)); pv.appendChild(holder);
+  const t = CARDUI.el('div'); t.id = 'pvtxt';
+  if (c) {
+    const atk = E.getAtk(G, c); let h = '<b>' + k.name + '</b> · Ataque <b>' + atk + '</b> · Vida <b>' + c.hp + '/' + c.max + '</b>';
+    if (k.oa != null) h += ' · Pontos de crescimento: <b>' + c.tok + '</b>';
+    if (c.fresh) h += '<br>💤 Recém-invocada (não ataca neste turno)'; if (c.skip) h += '<br>🛑 Não ataca no próximo ataque';
+    t.innerHTML = h;
+  } else if (G && cfg) {
+    const pi = viewer(), cost = E.costOf(G, pi, k.id);
+    t.innerHTML = 'Custo atual: <b>' + cost + '</b> de ' + pwLabel(k.power) + ' (você tem <b>' + G.P[pi].pow[k.power] + '</b>)' + (cost !== k.cost ? ' · base ' + k.cost : '');
+  }
+  pv.appendChild(t); CARDUI.fitText(pv);
+}
+function bindHover(elm, k, c) { elm.onmouseenter = () => previewCard(k, c); elm.onclick = elm.onclick || (() => previewCard(k, c)); }
+
+function pbar(pi) {
+  const P = G.P[pi], b = $(pi === 0 ? 'pb0' : 'pb1'); b.innerHTML = ''; b.className = 'pbar' + (G.turn === pi && G.winner == null ? ' turn' : '');
+  const cl = CLASSES.find(c => c.id === P.cls);
+  const nm = CARDUI.el('div', 'pname'); nm.innerHTML = P.name + '<small>' + cl.pt + ' · ' + (cfg.humans[pi] ? 'humano' : 'IA') + '</small>'; b.appendChild(nm);
+  const hp = CARDUI.el('div', 'hp'); hp.innerHTML = '<i style="width:' + Math.max(0, 100 * P.hp / P.maxHp) + '%"></i><b>❤ ' + Math.max(0, P.hp) + ' / ' + P.maxHp + '</b>'; b.appendChild(hp);
+  const pw = CARDUI.el('div', 'pows');
+  Object.keys(P.pow).forEach(k => { const s = CARDUI.el('span', 'pw'); s.style.borderColor = pwColor(k); const g = E.growth(G, pi, k);
+    s.innerHTML = pwLabel(k) + ' <b>' + P.pow[k] + '</b> <small>(+' + g + ')</small>'; s.title = 'Poder de ' + pwLabel(k) + ': ' + P.pow[k] + ', cresce ' + g + ' por turno'; pw.appendChild(s); });
+  b.appendChild(pw);
+  if (P.skip) b.appendChild(CARDUI.el('span', 'badge', '⏭ perde o próximo turno'));
+  if (G.turn === pi && G.winner == null) b.appendChild(CARDUI.el('span', 'badge', 'ações: ' + E.actionsLeft(G, pi)));
+}
+function tile(c) {
+  const k = BY_ID[c.id], color = SCHOOLS[k.school].color;
+  const d = CARDUI.el('div', 'cr ' + (c.owner === 0 ? 'mine' : 'theirs')); d.style.setProperty('--c', color); d.style.setProperty('--ct', CARDUI.textColorFor(color));
+  d.appendChild(CARDUI.el('div', 'cn', k.name));
+  const art = CARDUI.el('div', 'cart'); const ph = CARDUI.el('div', 'ph', ''); ph.dataset.i = k.name[0]; art.appendChild(ph); CARDUI.loadArt(art, k.id); d.appendChild(art);
+  const atk = E.getAtk(G, c), base = typeof k.atk === 'number' ? k.atk : null;
+  const st = CARDUI.el('div', 'cs');
+  st.innerHTML = '<span class="a ' + (base != null && atk > base ? 'up' : base != null && atk < base ? 'dn' : '') + '">⚔ ' + atk + '</span><span class="l ' + (c.hp < c.max ? 'dmg' : '') + '">❤ ' + c.hp + '/' + c.max + '</span>';
+  d.appendChild(st);
+  let ic = ''; if (c.fresh) ic += '💤'; if (c.skip) ic += '🛑'; if (c.direct) ic += '➡';
+  if (ic) { const i = CARDUI.el('div', 'ic', ic); i.title = (c.fresh ? 'Recém-invocada. ' : '') + (c.skip ? 'Atordoada: não ataca. ' : '') + (c.direct ? 'Ataca o jogador direto.' : ''); d.appendChild(i); }
+  if (k.oa != null && c.tok > 0) d.appendChild(CARDUI.el('div', 'tok', '🌱' + c.tok));
+  bindHover(d, k, c); return d;
+}
+function renderBoard() {
+  const bd = $('board'); bd.innerHTML = '';
+  [1, 0].forEach(p => { for (let s = 0; s < E.SL; s++) {
+    const sl = CARDUI.el('div', 'slot' + (p === 1 ? ' top sep' : '')); const c = G.P[p].slots[s];
+    if (c) sl.appendChild(tile(c));
+    if (pending && pending.targets.some(t => t.p === p && t.s === s)) { sl.classList.add('tg'); sl.onclick = () => onSlot(p, s); }
+    bd.appendChild(sl);
+  } });
+}
+function renderHand() {
+  const vp = viewer(), P = G.P[vp], body = $('handbody'); body.innerHTML = '';
+  const mine = isMyAction() && G.turn === vp;
+  $('handtitle').textContent = cfg.humans[0] && cfg.humans[1] ? 'Mão de ' + P.name : 'Sua mão';
+  const groups = {};
+  P.hand.forEach(id => { const k = BY_ID[id]; (groups[k.power] = groups[k.power] || []).push(k); });
+  const order = Object.keys(P.pow);
+  const cols = CARDUI.el('div', 'hcols'); cols.style.gridTemplateColumns = 'repeat(' + order.length + ',minmax(0,1fr))';
+  order.forEach(pw => {
+    const color = SCHOOLS[PW_SCHOOL[pw] || pw].color, col = CARDUI.el('div', 'hcol'); col.style.setProperty('--c', color);
+    const head = CARDUI.el('div', 'hhead'); head.style.setProperty('--c', color);
+    head.innerHTML = '<div class="hl">' + pwLabel(pw) + '</div><div class="hv">' + P.pow[pw] + ' <small>(+' + E.growth(G, vp, pw) + ')</small></div>';
+    head.title = 'Poder de ' + pwLabel(pw) + ': ' + P.pow[pw] + ', cresce ' + E.growth(G, vp, pw) + ' por turno';
+    col.appendChild(head);
+    const list = groups[pw] || [];
+    list.sort((a, b) => (a.kind === 'ability') - (b.kind === 'ability') || a.cost - b.cost || a.name.localeCompare(b.name));
+    list.forEach(k => {
+      const cost = E.costOf(G, vp, k.id), ok = mine && E.canPlay(G, vp, k.id);
+      const h = CARDUI.el('div', 'hc' + (ok ? '' : ' off') + (pending && pending.id === k.id ? ' sel' : ''));
+      h.style.setProperty('--c', color); h.style.setProperty('--ct', CARDUI.textColorFor(color));
+      const art = CARDUI.el('div', 'hart'); CARDUI.loadArt(art, k.id); h.appendChild(art); h.appendChild(CARDUI.el('div', 'hshade'));
+      h.appendChild(CARDUI.el('div', 'hn', k.name));
+      const st = CARDUI.el('div', 'hs');
+      st.innerHTML = k.kind === 'creature' ? '<span class="a">⚔ ' + k.atk + '</span><span class="l">❤ ' + k.life + (k.lc ? ' · −' + k.lc + '❤' : '') + '</span>' : '<span>' + (k.kind === 'ability' ? 'habilidade' : 'feitiço') + '</span>' + (k.lc ? '<span class="l">−' + k.lc + '❤</span>' : '');
+      h.appendChild(st);
+      h.appendChild(CARDUI.el('div', 'hco' + (cost > k.cost ? ' up' : cost < k.cost ? ' dn' : ''), String(cost)));
+      h.onclick = () => { previewCard(k); onHand(k.id); }; bindHover(h, k, null);
+      col.appendChild(h);
+    });
+    cols.appendChild(col);
+  });
+  body.appendChild(cols);
+  $('bPass').disabled = !mine; $('bCancel').style.display = pending ? '' : 'none';
+  $('bPass').textContent = P.played === 0 ? 'Passar a vez' : 'Encerrar turno';
+  if (pending) $('hint').textContent = 'Escolha o alvo de ' + BY_ID[pending.id].name + ' no tabuleiro (Esc cancela)';
+  else if (!cfg.humans[G.turn] && G.winner == null) $('hint').textContent = G.P[G.turn].name + ' está jogando…';
+  else if (mine) $('hint').textContent = E.actionsLeft(G, vp) > 0 ? 'Sua vez: escolha uma carta (poder gasto = custo).' : 'Resolvendo o turno…';
+  else $('hint').textContent = '';
+}
+function renderLog() {
+  const lg = $('log');
+  for (; logShown < G.log.length; logShown++) {
+    const m = G.log[logShown]; const d = CARDUI.el('div', m.startsWith('—') ? 'turn' : m.startsWith('***') ? 'win' : '', m); lg.appendChild(d);
+  }
+  while (lg.children.length > 400) lg.removeChild(lg.firstChild);
+  lg.scrollTop = lg.scrollHeight;
+}
+function render() {
+  if (!G) return;
+  $('turninfo').textContent = G.winner != null ? 'Fim de jogo' : 'Turno ' + G.n + ' · vez de ' + G.P[G.turn].name;
+  pbar(0); pbar(1); renderBoard(); renderHand(); renderLog();
+  if (G.fx && G.fx.length) { const fx = G.fx; G.fx = []; applyFx(fx); }
+}
+// log: a engine guarda no máximo 600 linhas; reinicia o contador se encolheu
+const _render = render; render = function () { if (G && logShown > G.log.length) logShown = Math.max(0, G.log.length - 1); _render(); };
+
+$('mSetup').classList.add('show');
+</script>
+</body>
+</html>

@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Spectromancer - Cartas para impressão</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --paper: #f3ead3; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: Georgia, "Times New Roman", serif; background: #3a3d42; color: #222; }
+
+  /* ---------- barra de ferramentas (não imprime) ---------- */
+  .toolbar {
+    position: sticky; top: 0; z-index: 10; background: #20232a; color: #eee;
+    padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
+    font: 14px system-ui, sans-serif; box-shadow: 0 2px 8px rgba(0,0,0,.4);
+  }
+  .toolbar button, .toolbar select {
+    font: inherit; padding: 6px 12px; border-radius: 6px; border: 1px solid #666;
+    background: #2f343d; color: #fff; cursor: pointer;
+  }
+  .toolbar button.primary { background: #2e7d32; border-color: #2e7d32; font-weight: 600; }
+  .toolbar label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+  .toolbar .info { opacity: .8; }
+  .hint { max-width: 900px; margin: 14px auto 0; padding: 0 16px; color: #ccc; font: 13px/1.5 system-ui, sans-serif; }
+  .hint code { background: #20232a; padding: 1px 5px; border-radius: 4px; }
+
+  /* ---------- folha A4: 3 x 3 cartas de 63 x 88 mm ---------- */
+  .sheet {
+    width: 210mm; height: 297mm; margin: 16px auto; background: #fff;
+    padding: 16.5mm 10.5mm; /* (210-189)/2 e (297-264)/2 */
+    display: grid; grid-template-columns: repeat(3, 63mm); grid-auto-rows: 88mm;
+    box-shadow: 0 4px 18px rgba(0,0,0,.5); overflow: hidden;
+  }
+
+  .card {
+    width: 63mm; height: 88mm; background: #111; padding: 2.4mm; position: relative;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .guides .card { outline: .12mm solid #aaa; outline-offset: -.12mm; }
+
+  .frame {
+    height: 100%; border-radius: 1.8mm; padding: 1.3mm; display: flex; flex-direction: column; gap: .9mm;
+    background: var(--c);
+    box-shadow: inset 0 0 0 .25mm rgba(0,0,0,.55);
+  }
+  .namebar {
+    height: 6.6mm; flex: none; background: var(--paper); border-radius: 1.2mm;
+    border: .25mm solid #000; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 1.2mm; gap: 1mm;
+  }
+  .name { font-weight: bold; font-size: 8.2pt; white-space: nowrap; overflow: hidden; line-height: 1; letter-spacing: -.1pt; }
+  .cost {
+    flex: none; min-width: 4.6mm; height: 4.6mm; border-radius: 50%;
+    background: var(--c); color: var(--ct); border: .3mm solid #000;
+    font: bold 8pt/1 system-ui, sans-serif; display: flex; align-items: center; justify-content: center;
+  }
+  .art {
+    flex: none; height: 35.5mm; border: .3mm solid #000; background: #222; position: relative; overflow: hidden;
+  }
+  .art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .art .ph {
+    position: absolute; inset: 0; display: none; align-items: center; justify-content: center; text-align: center;
+    padding: 2mm; color: rgba(255,255,255,.75); font: 7pt/1.2 system-ui, sans-serif;
+    background: repeating-linear-gradient(45deg, #2b2f36, #2b2f36 2mm, #333842 2mm, #333842 4mm);
+  }
+  .art.missing .ph { display: flex; }
+  .typebar {
+    flex: none; height: 4.8mm; background: var(--paper); border-radius: 1mm; border: .25mm solid #000;
+    display: flex; align-items: center; padding: 0 1.2mm; font-size: 6.4pt; font-style: italic; white-space: nowrap; overflow: hidden;
+  }
+  .textbox {
+    flex: 1; min-height: 0; background: var(--paper); border-radius: 1mm; border: .25mm solid #000;
+    padding: 1.3mm 1.5mm 3mm 1.5mm; font-size: 7pt; line-height: 1.18; overflow: hidden;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .textbox p { margin: 0 0 .9mm; }
+  .textbox p:last-child { margin-bottom: 0; }
+  .textbox p.act { border-top: .2mm solid rgba(0,0,0,.35); padding-top: .8mm; }
+  .textbox p.act:first-child { border-top: none; padding-top: 0; }
+  .textbox p.act b { font-style: italic; }
+  .stats {
+    position: absolute; right: 3.6mm; bottom: 3.6mm; min-width: 10.5mm; height: 5.2mm;
+    background: var(--paper); border: .3mm solid #000; border-radius: 1.2mm;
+    font: bold 8.5pt/1 Georgia, serif; display: flex; align-items: center; justify-content: center; padding: 0 1.2mm;
+  }
+  .setlabel {
+    position: absolute; left: 4.4mm; bottom: 4.6mm; font: 4.8pt/1 system-ui, sans-serif; color: #333; opacity: .85;
+    max-width: 38mm; white-space: nowrap; overflow: hidden;
+  }
+
+  /* ---------- impressão ---------- */
+  @page { size: A4 portrait; margin: 0; }
+  @media print {
+    html, body { background: #fff; }
+    .toolbar, .hint { display: none !important; }
+    .sheet { margin: 0; box-shadow: none; page-break-after: always; break-after: page; }
+    .sheet:last-of-type { page-break-after: auto; break-after: auto; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <button class="primary" onclick="window.print()">Imprimir / Salvar em PDF</button>
+  <label>Escola:
+    <select id="school"></select>
+  </label>
+  <label><input type="checkbox" id="dups"> incluir cartas repetidas (Escola Espírito)</label>
+  <label><input type="checkbox" id="guides" checked> linhas de corte</label>
+  <span class="info" id="info"></span>
+</div>
+<div class="hint">
+  Coloque suas imagens na pasta <code>imagens/</code> ao lado deste arquivo, com o nome da carta
+  (ex.: <code>imagens/GoblinBerserker.png</code>, <code>.jpg</code> ou <code>.jpeg</code>; o nome original do site, como <code>GoblinBerserkerBig.jpg</code>, também funciona).
+  Na janela de impressão: papel A4, margens "Nenhuma", escala 100% e "Gráficos de segundo plano" ligado.
+</div>
+
+<div id="root"></div>
+
+<!-- ============================ DADOS ============================ -->
+<script id="data">
+// Creature: C(escola, imagem, nome, custo, ataque, vida, texto)
+// Spell:    S(escola, imagem, nome, custo, texto)
+// Livre:    X(escola, imagem, nome, tipo, custo, ataque, vida, texto)   (ataque/vida null = sem caixa de stats)
+const C = (s,i,n,c,a,l,t) => ({school:s,img:i,name:n,type:s+" Creature",cost:c,atk:a,life:l,text:t});
+const S = (s,i,n,c,t)     => ({school:s,img:i,name:n,type:s+" Spell",cost:c,atk:null,life:null,text:t});
+const X = (s,i,n,ty,c,a,l,t) => ({school:s,img:i,name:n,type:ty,cost:c,atk:a,life:l,text:t});
+
+const CARDS = [
+// ---------------- FIRE ----------------
+C("Fire","GoblinBerserker","Goblin Berserker",1,4,16,"At the beginning of its owner's turn, Goblin Berserker deals 2 damage to its neighboring creatures."),
+C("Fire","WallofFire","Wall of Fire",2,0,5,"When Wall of Fire is summoned it deals 5 damage to each of the opponent's creatures."),
+C("Fire","PriestofFire","Priest of Fire",3,3,13,"Priest of Fire increases the growth of its owner's Fire power by 1."),
+C("Fire","FireDrake","Fire Drake",4,4,18,"Fire Drake attacks the turn it enters play."),
+C("Fire","OrcChieftain","Orc Chieftain",5,3,17,"Orc Chieftain increases the attack of its neighboring creatures by 2 (except walls)."),
+S("Fire","FlameWave","Flame Wave",6,"Flame Wave deals 9 damage to each of the opponent's creatures."),
+C("Fire","MinotaurCommander","Minotaur Commander",7,6,20,"Minotaur Commander increases by 1 the attack of all other owner's creatures (except walls)."),
+C("Fire","Bargul","Bargul",8,8,26,"When Bargul is summoned it deals 4 damage to each other creature."),
+S("Fire","Inferno","Inferno",9,"Inferno deals 18 damage to target opponent's creature and 10 damage to each of the opponent's other creatures."),
+C("Fire","FireElemental","Fire Elemental",10,"*",37,"Attack is equal to its owner's Fire power.\nWhen Fire Elemental is summoned it deals 3 damage to the opponent and to each of the opponent's creatures. Fire Elemental increases the growth of its owner's Fire power by 1."),
+S("Fire","Armageddon","Armageddon",11,"Armageddon deals (8 + its caster's Fire power) damage to the opponent and to each creature."),
+C("Fire","Dragon","Dragon",12,9,40,"Dragon increases the damage its owner's spells deal by 50% (total damage will be rounded up)."),
+
+// ---------------- WATER ----------------
+S("Water","Meditation","Meditation",1,"Meditation increases its caster's Fire, Air and Earth powers by 1."),
+C("Water","SeaSprite","Sea Sprite",2,5,22,"At the beginning of its owner's turn, Sea Sprite deals 2 damage to its owner."),
+C("Water","MerfolkApostate","Merfolk Apostate",3,3,10,"When Merfolk Apostate is summoned it increases its owner's Fire power by 2."),
+C("Water","IceGolem","Ice Golem",4,4,12,"Ice Golem receives no damage from spells and abilities."),
+C("Water","MerfolkElder","Merfolk Elder",5,3,16,"Merfolk Elder increases the growth of its owner's Air power by 1."),
+C("Water","IceGuard","Ice Guard",6,3,20,"Ice Guard reduces all damage dealt to its owner by 50% (total damage will be rounded up)."),
+C("Water","GiantTurtle","Giant Turtle",7,5,16,"Damage dealt to Giant Turtle is reduced by 5."),
+S("Water","AcidicRain","Acidic Rain",8,"Acidic Rain deals 15 damage to each creature, then decreases each of the opponent's powers by 1."),
+C("Water","MerfolkOverlord","Merfolk Overlord",9,7,35,"Merfolk Overlord allows creatures in its neighboring slots to attack the turn they enter play."),
+C("Water","WaterElemental","Water Elemental",10,"*",37,"Attack is equal to its owner's Water power.\nWhen Water Elemental is summoned it heals 10 life to its owner. Water Elemental increases the growth of its owner's Water power by 1."),
+C("Water","MindMaster","Mind Master",11,6,23,"Mind Master increases the growth of each of its owner's powers by 1."),
+C("Water","AstralGuard","Astral Guard",12,1,18,"Astral Guard decreases the growth of each of the opponent's powers by 1."),
+
+// ---------------- AIR ----------------
+C("Air","FaerieApprentice","Faerie Apprentice",1,4,12,"Faerie Apprentice increases the damage its owner's spells deal by 1."),
+C("Air","Griffin","Griffin",2,3,15,"When Griffin is summoned, if its owner's Air power is 5 or more, it deals 5 damage to the opponent."),
+S("Air","CalltoThunder","Call to Thunder",3,"Call to Thunder deals 6 damage to target opponent's creature and 6 damage to the opponent."),
+C("Air","FaerieSage","Faerie Sage",4,4,19,"When Faerie Sage is summoned it heals an amount of life to its owner equal to its owner's Earth power, but not more than 10."),
+C("Air","WallofLightning","Wall of Lightning",5,0,28,"At the beginning of its owner's turn, Wall of Lightning deals 4 damage to the opponent."),
+S("Air","LightningBolt","Lightning Bolt",6,"Lightning Bolt deals (5 + its caster's Air power) damage to the opponent."),
+C("Air","Phoenix","Phoenix",7,7,16,"Each time Phoenix dies, if its owner's Fire power is 10 or greater, it rebirths (another Phoenix is put into the same slot). Phoenix cannot rebirth if a card says that it is “destroyed”."),
+S("Air","ChainLightning","Chain Lightning",8,"Chain Lightning deals 9 damage to the opponent and to each of the opponent's creatures."),
+C("Air","LightningCloud","Lightning Cloud",9,4,20,"Lightning Cloud's attack damages the opponent and each of the opponent's creatures."),
+S("Air","Tornado","Tornado",10,"Destroy target opponent's creature."),
+C("Air","AirElemental","Air Elemental",11,"*",44,"Attack is equal to its owner's Air power.\nWhen Air Elemental is summoned it deals 8 damage to the opponent. Air Elemental increases the growth of its owner's Air power by 1."),
+C("Air","Titan","Titan",12,9,40,"When Titan is summoned it deals 15 damage to the creature in the opposing slot."),
+
+// ---------------- EARTH ----------------
+C("Earth","ElvenHealer","Elven Healer",1,2,12,"At the beginning of its owner's turn, Elven Healer heals 3 life to its owner."),
+S("Earth","NaturesRitual","Nature's Ritual",2,"Nature's Ritual heals 8 life to target caster's creature and to its caster."),
+C("Earth","ForestSprite","Forest Sprite",3,1,22,"Forest Sprite's attack damages the opponent and each of the opponent's creatures."),
+S("Earth","Rejuvenation","Rejuvenation",4,"Rejuvenation heals an amount of life to its caster equal to twice its caster's Earth power."),
+C("Earth","ElfHermit","Elf Hermit",5,1,13,"Elf Hermit increases the growth of its owner's Earth power by 2."),
+S("Earth","NaturesFury","Nature's Fury",6,"Nature's Fury deals an amount of damage to the opponent equal to the total attack of its caster's two creatures with the highest attack."),
+C("Earth","GiantSpider","Giant Spider",7,4,24,"When Giant Spider is summoned, it puts a 2/11 Forest Spider into each of its empty neighboring slots."),
+C("Earth","Troll","Troll",8,6,26,"At the beginning of its owner's turn, Troll heals 4 life to itself."),
+S("Earth","StoneRain","Stone Rain",9,"Stone Rain deals 25 damage to each creature."),
+C("Earth","EarthElemental","Earth Elemental",10,"*",50,"Attack is equal to its owner's Earth power.\nEarth Elemental increases the growth of its owner's Earth power by 1."),
+C("Earth","MasterHealer","Master Healer",11,3,34,"At the beginning of its owner's turn, Master Healer heals 3 life to its owner and to each of its owner's creatures."),
+C("Earth","Hydra","Hydra",12,3,40,"Hydra's attack damages the opponent and each of the opponent's creatures. At the beginning of its owner's turn, Hydra heals 4 life to itself."),
+
+// ---------------- DEATH ----------------
+S("Death","DarkRitual","Dark Ritual",1,"Dark Ritual deals 3 damage to the opponent's creatures, then heals 3 life to each of its caster's creatures."),
+S("Death","CursedFog","Cursed Fog",2,"Cursed Fog deals 12 damage to each creature and 3 damage to the opponent."),
+C("Death","Banshee","Banshee",3,4,21,"When Banshee is summoned it deals damage to the creature in the opposing slot equal to half of that creature's life (rounded up)."),
+C("Death","EmissaryofDorlak","Emissary of Dorlak",4,7,48,"Emissary of Dorlak must be summoned onto another of its owner's creatures. That creature is destroyed."),
+S("Death","BloodRitual","Blood Ritual",5,"Destroy target caster's creature. Blood Ritual deals X damage to each of the opponent's creatures, where X is equal to the life of the destroyed creature, but not more than 32."),
+C("Death","KeeperofDeath","Keeper of Death",6,7,35,"Each time an opponent's creature dies Keeper of Death increases its owner's Death power by 1."),
+S("Death","DrainSouls","Drain Souls",7,"Kill all creatures. Drain Souls heals an amount of life to its caster equal to twice the number of creatures killed by this spell. When Drain Souls is cast it is replaced by the Rage of Souls spell card."),
+C("Death","MasterLich","Master Lich",8,8,46,"When Master Lich is summoned it deals 8 damage to each of the opponent's creatures. Each time Master Lich deals damage to the opponent, it increases its owner's Death power by 2."),
+
+// ---------------- HOLY ----------------
+C("Holy","Paladin","Paladin",1,4,9,"When Paladin is summoned it heals 4 life to each of its owner's creatures."),
+C("Holy","Monk","Monk",2,4,13,"When Monk dies it increases its owner's Holy power by 2."),
+C("Holy","HolyGuard","Holy Guard",3,4,23,"Holy Guard decreases all damage dealt to its neighboring creatures by 2."),
+S("Holy","DivineJustice","Divine Justice",4,"Divine Justice heals 12 life to target caster's creature and deals 12 damage to each other creature."),
+S("Holy","DivineIntervention","Divine Intervention",5,"Divine Intervention increases its caster's Fire, Water, Air and Earth powers by 2, then heals 10 life to its caster."),
+S("Holy","WrathofGod","Wrath of God",6,"Wrath of God deals 12 damage to each of the opponent's creatures, then increases its caster's Holy power by 1 for each of the opponent's creatures that did not die."),
+C("Holy","Angel","Angel",7,8,42,"When Angel is summoned it increases its owner's Holy power by 3."),
+C("Holy","Archangel","Archangel",8,8,48,"When Archangel is summoned it completely heals each of its owner's creatures."),
+
+// ---------------- MECHANICAL ----------------
+S("Mechanical","Overtime","Overtime",0,"Overtime increases its caster's Mechanics power by 1."),
+C("Mechanical","DwarvenRifleman","Dwarven Rifleman",2,4,17,"Each time the opponent summons a creature Dwarven Rifleman deals 4 damage to that creature."),
+C("Mechanical","DwarvenCraftsman","Dwarven Craftsman",3,2,17,"Dwarven Craftsman increases the growth of its owner's Mechanics power by 1."),
+C("Mechanical","Ornithopter","Ornithopter",4,4,24,"At the beginning of its owner's turn, Ornithopter deals 2 damage to each of the opponent's creatures."),
+C("Mechanical","SteelGolem","Steel Golem",5,6,20,"Steel Golem receives no damage from spells and abilities. Damage dealt to Steel Golem is reduced by 1."),
+C("Mechanical","Cannon","Cannon",6,8,29,"At the beginning of its owner's turn, Cannon deals 8 damage to the opponent's creature with the most life."),
+S("Mechanical","Cannonade","Cannonade",7,"Cannonade deals 19 damage to each of the opponent's creatures."),
+C("Mechanical","SteamTank","Steam Tank",8,6,52,"When Steam Tank is summoned it deals 12 damage to each of the opponent's creatures."),
+
+// ---------------- ILLUSION ----------------
+S("Illusion","Madness","Madness",1,"Madness deals damage to each of the opponent's creatures equal to the attack of that creature."),
+C("Illusion","PhantomWarrior","Phantom Warrior",2,4,4,"Damage dealt to Phantom Warrior is reduced to 1."),
+S("Illusion","Hypnosis","Hypnosis",3,"The two opponent's creatures with the highest attack immediately attack the opponent."),
+C("Illusion","WallofReflection","Wall of Reflection",4,0,20,"Each time Wall of Reflection receives damage it deals an equal amount of damage to the opponent, but not more than the life lost by Wall of Reflection."),
+C("Illusion","SpectralAssassin","Spectral Assassin",5,6,22,"When Spectral Assassin is summoned it deals 12 damage to the opponent."),
+C("Illusion","SpectralMage","Spectral Mage",6,7,34,"When Spectral Mage is summoned it deals damage to each of the opponent's creatures equal to the cost of that creature."),
+C("Illusion","Oracle","Oracle",7,8,41,"At the beginning of its owner's turn, Oracle deals damage to the opponent equal to its owner's Illusion power."),
+C("Illusion","Hypnotist","Hypnotist",8,5,39,"When Hypnotist is summoned it deals 5 damage to the opponent and to each of the opponent's creatures. Hypnotist increases the growth of its owner's Illusion power by 1."),
+
+// ---------------- CONTROL ----------------
+C("Control","GoblinShaman","Goblin Shaman",1,4,12,"Goblin Shaman increases the cost of all of the opponent's spells by 1."),
+S("Control","Weakness","Weakness",2,"Weakness decreases each of the opponent's powers by 1, then deals 3 damage to the opponent."),
+C("Control","DampingTower","Damping Tower",3,0,17,"Damping Tower increases the cost of all of the opponent's cards by 1."),
+C("Control","AncientHorror","Ancient Horror",4,5,25,"During the opponent's attack, each of their creatures with cost less than Ancient Horror's owner's Control power skip their attack."),
+S("Control","PoisonousCloud","Poisonous Cloud",5,"Poisonous Cloud decreases all of the opponent's powers by 1, then deals damage to each of the opponent's creatures equal to half of its life (rounded up)."),
+C("Control","AncientWitch","Ancient Witch",6,4,18,"When Ancient Witch is summoned, it decreases each of the opponent's powers by 2."),
+C("Control","Mindstealer","Mindstealer",7,8,36,"Each time a creature in the opposing slot performs its attack, it deals damage to itself instead of Mindstealer."),
+C("Control","AncientGiant","Ancient Giant",8,8,49,"When Ancient Giant is summoned it forces the opponent to skip their next turn."),
+
+// ---------------- CHAOS ----------------
+C("Chaos","InsanianPeacekeeper","Insanian Peacekeeper",1,4,11,"At the beginning of its owner's turn, Insanian Peacekeeper heals 1-6 life to its owner."),
+C("Chaos","InsanianBerserker","Insanian Berserker",2,4,14,"At the beginning of its owner's turn, Insanian Berserker deals 1-6 damage to the opponent."),
+S("Chaos","DoomBolt","Doom Bolt",3,"Doom Bolt deals 25 damage to a random opponent's creature."),
+S("Chaos","ChaoticWave","Chaotic Wave",4,"Chaotic Wave deals 2-12 damage to each of the opponent's creatures, then heals 2-12 life to each of its caster's creatures."),
+C("Chaos","InsanianShaman","Insanian Shaman",5,3,25,"At the beginning of its owner's turn, Insanian Shaman decreases a random opponent's power by 2."),
+C("Chaos","InsanianLord","Insanian Lord",6,6,28,"At the beginning of its owner's turn, Insanian Lord increases a random owner's power by 2."),
+C("Chaos","InsanianCatapult","Insanian Catapult",7,6,38,"At the beginning of its owner's turn, Insanian Catapult deals 10 damage to a random opponent's creature."),
+C("Chaos","InsanianKing","Insanian King",8,6,46,"At the end of its owner's turn, Insanian King puts a 4/15 Soldier into a random empty slot."),
+
+// ---------------- DEMONIC ----------------
+C("Demonic","Lemure","Lemure",1,4,8,"When Lemure dies it is replaced by a 3/6 Scrambled Lemure."),
+S("Demonic","Explosion","Explosion",2,"Destroy target caster's creature. Explosion deals 28 damage to the creature in the opposing slot."),
+S("Demonic","PowerChains","Power Chains",3,"Power Chains deals 12 damage to target opponent's Fire, Water, Air or Earth creature, then decreases that opponent's power by 3."),
+C("Demonic","Ergodemon","Ergodemon",4,6,23,"When Ergodemon dies, it decreases each of the opponent's powers by 1."),
+C("Demonic","DemonQuartermaster","Demon Quartermaster",5,2,21,"Demon Quartermaster increases the growth of its owner's Demonic power by 1. When Demon Quartermaster dies it is replaced by a 6/20 Enraged Quartermaster."),
+S("Demonic","HellFire","Hellfire",6,"Hellfire deals 13 damage to each of the opponent's creatures, then increases its caster's Fire power by 1 for each creature killed by this spell."),
+C("Demonic","Threeheadeddemon","Three-headed Demon",7,3,30,"Three-headed Demon's attack damages the opponent and each of the opponent's creatures. When Three-headed Demon dies it is replaced by a 2/25 Demon Apostate."),
+C("Demonic","GreaterDemon","Greater Demon",8,8,42,"When Greater Demon is summoned it deals an amount of damage to the opponent and to each of the opponent's creatures equal to its owner's Fire power, but not more than 10."),
+
+// ---------------- SORCERY ----------------
+S("Sorcery","HealingSpray","Healing Spray",1,"Healing Spray heals 9 life to target caster's creature and 6 life to its neighboring creatures."),
+S("Sorcery","Fireball","Fireball",2,"Fireball deals 9 damage to target opponent's creature and 6 damage to its neighboring creatures."),
+S("Sorcery","StealEssence","Steal Essence",3,"Steal Essence deals 5 damage to target creature. If the creature is killed by this spell, its caster's Sorcery power is increased by 4."),
+S("Sorcery","Sacrifice","Sacrifice",4,"Destroy target caster's creature. Sacrifice increases its caster's Fire, Water, Air and Earth powers by 3."),
+S("Sorcery","RitualofGlory","Ritual of Glory",5,"Ritual of Glory completely heals each of its caster's creatures, then increases their attack by 3 until end of turn (except walls)."),
+S("Sorcery","ManaBurn","Mana Burn",6,"Mana Burn deals an amount of damage to each of the opponent's creatures equal to the opponent's highest power type, then decreases that opponent's power by 3."),
+S("Sorcery","SonicBoom","Sonic Boom",7,"Sonic Boom deals 11 damage to the opponent and to each of the opponent's creatures. Those creatures skip their attack next turn."),
+S("Sorcery","Disintegrate","Disintegrate",8,"Destroy target opponent's creature. Disintegrate deals 11 damage to each of the opponent's other creatures."),
+
+// ---------------- BEAST ----------------
+X("Beast","MagicHamster","Magic Hamster","Beast Creature",1,3,9,"When Magic Hamster is summoned it heals 10 life to each of its neighboring creatures.\nActivated ability (cost 3): Magic Hamster heals 18 life to all of its owner's creatures."),
+X("Beast","Scorpion","Scorpion","Beast Creature",2,5,18,"When Scorpion is summoned it causes the creature in the opposing slot to skip its attack next turn.\nActivated ability (cost 2): Scorpion deals 14 damage to target opponent's creature."),
+X("Beast","Wolverine","Wolverine","Beast Creature",3,6,25,"Activated ability (cost 2): Wolverine completely heals itself and its attack is increased by 2 permanently."),
+X("Beast","EnergyBeast","Energy Beast","Beast Creature",4,6,34,"Activated ability (cost 1): Energy Beast increases its owner's Fire, Water, Air and Earth powers by 1."),
+X("Beast","DeathFalcon","Death Falcon","Beast Creature",5,7,45,"Activated ability (cost 1): Death Falcon moves to target empty slot and deals 4 damage to each of the opponent's creatures."),
+X("Beast","WhiteElephant","White Elephant","Beast Creature",6,8,40,"All damage that would be dealt to its owner is dealt to White Elephant instead.\nActivated ability (cost 0): White Elephant increases its owner's Beast power by 1."),
+X("Beast","Basilisk","Basilisk","Beast Creature",7,6,54,"At the end of its owner's turn Basilisk deals 4 damage to each of the opponent's creatures with 8 or less life.\nActivated ability (cost 0): Deals 6 damage to target creature."),
+X("Beast","AncientDragon","Ancient Dragon","Beast Creature",8,8,45,"When Ancient Dragon is summoned it increases each of its owner's powers by 1.\nActivated ability (cost 3): Ancient Dragon deals 10 damage to the opponent and to each of the opponent's creatures."),
+
+// ---------------- BEAST'S ABILITIES ----------------
+X("Beast","NaturalHealing","Natural Healing","Hamster's Ability",3,null,null,"Magic Hamster heals 18 life to all of its owner's creatures."),
+X("Beast","Poison","Poison","Scorpion's Ability",2,null,null,"Scorpion deals 14 damage to target opponent's creature."),
+X("Beast","Enrage","Enrage","Wolverine's Ability",2,null,null,"Wolverine completely heals itself and its attack is increased by 2 permanently."),
+X("Beast","PumpEnergy","Pump Energy","Energy Beast's Ability",1,null,null,"Energy Beast increases its owner's Fire, Water, Air and Earth powers by 1."),
+X("Beast","MoveFalcon","Move Falcon","Falcon's Ability",1,null,null,"Death Falcon moves to target empty slot and deals 4 damage to each of the opponent's creatures."),
+X("Beast","Trumpet","Trumpet","Elephant's Ability",0,null,null,"White Elephant increases its owner's Beast power by 1."),
+X("Beast","Gaze","Gaze","Basilisk's Ability",0,null,null,"Deals 6 damage to target creature."),
+X("Beast","BreatheFire","Breathe Fire","Dragon's Ability",3,null,null,"Ancient Dragon deals 10 damage to the opponent and to each of the opponent's creatures."),
+
+// ---------------- GOBLIN ----------------
+X("Goblin","Rescueoperation","Rescue Operation","Goblin's Spell",0,null,null,"Move target creature to a random empty slot. If that creature is owned by this spell's caster, Rescue Operation heals 5 life to it."),
+X("Goblin","GoblinHero","Goblin Hero","Goblin Creature",1,3,14,"Goblin Hero's attack is increased by 2 for each neighboring creature. Each time the opponent summons a creature in the opposing slot, Goblin Hero moves to a random empty slot."),
+X("Goblin","GoblinSaboteur","Goblin Saboteur","Goblin Creature",2,5,20,"Each time Goblin Saboteur deals damage to the opponent, the opponent loses the cheapest card of a random power type."),
+X("Goblin","ArmyofRats","Army of Rats","Goblin's Spell",3,null,null,"Army of Rats deals 12 damage to each of the opponent's creatures, then deals 12 damage to a random caster's creature."),
+X("Goblin","PortalJumper","Portal Jumper","Goblin Creature",4,5,28,"At the end of its owner's turn Portal Jumper stuns the creature in the opposing slot, preventing it from attacking for one turn, then moves to a random slot."),
+X("Goblin","GoblinLooter","Goblin Looter","Goblin Creature",5,5,28,"Each time any creature dies Goblin Looter increases a random power of its owner by 1."),
+X("Goblin","GoblinRaider","Goblin Raider","Goblin Creature",6,4,24,"When Goblin Raider is summoned, it puts two other Goblin Raiders into random empty slots."),
+X("Goblin","Ratmaster","Ratmaster","Goblin Creature",7,7,47,"At the beginning of its owner's turn Ratmaster deals 6 damage to each of the opponent's creatures and decreases a random owner's power by 3."),
+
+// ---------------- FOREST ----------------
+C("Forest","CrazySquirrel","Crazy Squirrel",1,2,2,"When Crazy Squirrel is summoned it deals 8 damage to the creature in the opposing slot."),
+C("Forest","ForestWolf","Forest Wolf",2,"*",24,"Forest Wolf must be summoned onto Magic Rabbit. Magic Rabbit is killed. The attack of Forest Wolf is equal to the attack of the killed Rabbit."),
+C("Forest","VindictiveRaccoon","Vindictive Raccoon",3,4,14,"When Vindictive Raccoon is summoned it deals damage to the opponent equal to the attack of the creature in the opposing slot."),
+C("Forest","EnragedBeaver","Enraged Beaver",4,3,10,"When Enraged Beaver is summoned it deals X damage to the opponent and to each of the opponent's creatures, where X is equal to the attack of Magic Rabbit."),
+S("Forest","RitualoftheForest","Ritual of the Forest",5,"Ritual of the Forest heals X+5 life to its caster and to each of its caster's creatures, where X is equal to the attack of Magic Rabbit."),
+C("Forest","TreefolkProtector","Treefolk Protector",6,4,25,"Treefolk Protector decreases by 3 damage dealt by the opponent's spells."),
+C("Forest","BeeQueen","Bee Queen",7,3,14,"When Bee Queen is summoned it puts a 2/8 Bee Soldier into each of its empty neighboring slots. When Bee Queen or a Bee Soldier dies it deals 3 damage to the opponent."),
+C("Forest","AngryAngryBear","Angry Angry Bear",8,5,30,"Each time Angry Angry Bear receives damage its attack increases by 1 permanently."),
+
+// ---------------- TIME ----------------
+C("Time","ChronoHunter","Chrono Hunter",1,4,11,"Each time Chrono Hunter kills an opponent's creature it increases its owner's Time power by 2."),
+C("Time","Timeblazer","Timeblazer",2,5,17,"When Timeblazer is summoned each of its neighboring creatures attack the opponent this turn instead of the creature in the opposing slot."),
+S("Time","Hasten","Hasten",3,"Target caster's creature with attack 9 or less immediately attacks the opponent and all the opponent's creatures."),
+S("Time","TimeStop","Time Stop",4,"Time Stop deals 4 damage to each of the opponent's creatures and forces the opponent to skip their next turn."),
+C("Time","Timeweaver","Timeweaver",5,5,24,"When Timeweaver is summoned its owner is able to cast an additional spell this turn. Timeweaver decreases the cost of its owner's spells by 1."),
+C("Time","PriestessofMoments","Priestess of Moments",6,4,35,"Priestess of Moments performs an additional attack in each of its owner's turns, and allows its owner's other creatures to attack the turn they enter play."),
+C("Time","ChronoEngine","Chrono Engine",7,3,33,"Chrono Engine allows its owner to use an additional card each turn. Each time its owner skips a turn Chrono Engine increases its owner's Time power by 1."),
+C("Time","TimeDragon","Time Dragon",8,8,40,"When Time Dragon is summoned its owner may use an additional card this turn. Time Dragon attacks the turn it enters play."),
+
+// ---------------- SPIRIT (escola de cartas Holy variantes) ----------------
+C("Spirit","Crusader","Crusader",1,4,15,"When Crusader is summoned it heals 2 life to each of its owner's creatures."),
+C("Spirit","HolyAvenger","Holy Avenger",2,4,23,"Each time a neighboring creature dies, Holy Avenger's attack increases by 2 permanently."),
+C("Spirit","Templar","Templar",3,4,26,"Each time its owner summons a creature into a neighboring slot, Templar deals 4 damage to the opponent."),
+S("Spirit","DivineJustice","Divine Justice",4,"Divine Justice heals 12 life to target caster's creature and deals 12 damage to each other creature."),
+S("Spirit","DivineMeddling","Divine Meddling",5,"Divine Meddling increases its caster's Fire, Water, Air and Earth powers by 2, then deals 10 damage to the opponent."),
+S("Spirit","RageofGod","Rage of God",6,"Rage of God deals 12 damage to each of the opponent's creatures, then deals 3 damage to the opponent for each of the opponent's creatures that did not die."),
+C("Spirit","Angel","Angel",7,8,42,"When Angel is summoned it increases its owner's Holy power by 3."),
+C("Spirit","AngelofWar","Angel of War",8,8,37,"When Angel of War is summoned it deals 8 damage to each of the opponent's creatures and heals 8 life to each of its owner's creatures."),
+
+// ---------------- VAMPIRIC (custo: sangue + vida) ----------------
+X("Vampiric","BloodBoil","Blood Boil","Blood Spell · +2 Life",1,null,null,"Blood Boil deals 4 damage to each of the opponent's creatures, then increases its owner's Blood power by 1 for each creature killed by this spell."),
+X("Vampiric","Ghoul","Ghoul","Blood Creature · +4 Life",2,4,25,"Each time an opponent's creature dies Ghoul's attack increases by 1 permanently."),
+X("Vampiric","DevotedServant","Devoted Servant","Blood Creature · +6 Life",3,1,19,"At the beginning of its owner's turn, Devoted Servant's attack increases by 1 permanently. When Devoted Servant dies it increases its owner's Blood power by an amount equal to its attack."),
+X("Vampiric","VampireMystic","Vampire Mystic","Blood Creature · +8 Life",4,5,46,"Each time the opponent receives damage, Vampire Mystic's attack increases by 2 until end of turn."),
+X("Vampiric","Justicar","Justicar","Blood Creature · +10 Life",5,3,49,"The opposing creature receives double damage from all sources. While Justicar is unblocked all damage done to the opponent is increased by 2."),
+X("Vampiric","Chastiser","Chastiser","Blood Creature · +12 Life",6,9,51,"Each time its owner receives damage Chastiser's attack increases by 2 until after its next attack."),
+X("Vampiric","VampireElder","Vampire Elder","Blood Creature · +14 Life",7,5,27,"When Vampire Elder is summoned it puts a 5/14 Initiate into each of its empty neighboring slots. While Vampire Elder is in play Initiates receive no damage."),
+X("Vampiric","MagisterofBlood","Magister of Blood","Blood Creature · +16 Life",8,8,33,"When Magister of Blood is summoned it deals 16 damage to the opponent and to each of the opponent's blocked creatures."),
+
+// ---------------- CULT ----------------
+C("Cult","Fanatic","Fanatic",1,4,26,"Fanatic receives double damage from the opponent's spells."),
+S("Cult","CalltoAncientSpirits","Call to Ancient Spirits",2,"Call to Ancient Spirits deals 10 damage to each of the opponent's creatures, then deals 5 damage to each of its caster's creatures."),
+C("Cult","Zealot","Zealot",3,3,42,"At the beginning of its owner's turn, Zealot's attack increases by 2 permanently. Each time Zealot deals damage it loses an equal amount of life."),
+C("Cult","MonumenttoRage","Monument to Rage",4,0,63,"Owner's creatures perform an additional attack each turn. Each time an owner's creature deals damage by attacking, Monument to Rage loses an equal amount of life."),
+C("Cult","CursedUnicorn","Cursed Unicorn",5,6,53,"While Cursed Unicorn is blocked, it loses 5 life each turn but all spell damage done to Cursed Unicorn is redirected to the opposite creature."),
+C("Cult","BlindProphet","Blind Prophet",6,5,27,"Blind Prophet increases the growth of its owner's Fire, Water, Air and Earth powers by 1 and decreases the growth of its owner's Worship power by 1."),
+C("Cult","Reaver","Reaver",7,8,56,"All damage that would be dealt to its owner's other creatures is redirected to Reaver instead. While Reaver is in play, its owner can't cast spells."),
+C("Cult","GreaterBargul","Greater Bargul",8,13,58,"When Greater Bargul is summoned it deals 20 damage to each other creature. At the beginning of its owner's turn Greater Bargul deals 3 damage to its owner."),
+
+// ---------------- GOLEM ----------------
+S("Golem","GolemsFrenzy","Golem's Frenzy",1,"Golem's Frenzy deals 3 damage to each of the opponent's creatures. For each creature killed by this spell, Golem's attack is increased by 3 until end of turn."),
+C("Golem","GuardianStatue","Guardian Statue",2,4,10,"Guardian Statue receives no damage until it performs its first attack."),
+S("Golem","GolemsJustice","Golem's Justice",3,"Golem's Justice deals 4 damage to each of the opponent's creatures, then heals 4 life to Golem's neighbours."),
+S("Golem","ArmyUpgrade","Army Upgrade",4,"Army Upgrade heals 3 life to each of its caster's creatures. Golem's attack is increased by 2 permanently; this bonus remains even after Golem is killed."),
+C("Golem","GolemInstructor","Golem Instructor",5,"*",22,"Attack is equal to the number of owner's creatures.\nGolem Instructor increases Golem's attack by 2."),
+C("Golem","DarkSculptor","Dark Sculptor",6,2,8,"When Dark Sculptor is summoned it deals X damage to each of the opponent's creatures, where X is equal to the number of creatures in play."),
+C("Golem","GolemGuide","Golem Guide",7,7,32,"When Golem Guide is summoned it swaps positions with Golem and increases Golem's attack by 3 until end of turn."),
+C("Golem","GolemHandler","Golem Handler",8,5,40,"While Golem Handler is in play, Golem performs an additional attack during each of its owner's turns."),
+
+// ---------------- OTHER / TOKENS ----------------
+X("Other","RageofSouls","Rage of Souls","Death Spell · Token",7,null,null,"Deals (9 + caster's Death power) damage to each of the opponent's creatures. Caster gains 2 life for each creature killed by this spell."),
+X("Other","ScrambledLemure","Scrambled Lemure","Demonic Creature · Token",1,3,6,""),
+X("Other","EnragedQuartermaster","Enraged Quartermaster","Demonic Creature · Token",5,6,20,""),
+X("Other","DemonApostate","Demon Apostate","Demonic Creature · Token",7,2,25,"At the beginning of its owner's turn Demon Apostate heals 2 life to its owner and to each of its owner's creatures."),
+X("Other","MagicRabbit","Magic Rabbit","Forest Creature · Token",3,1,10,"Each turn Mad Hermit summons Magic Rabbit as a passive class ability. There can be only one Magic Rabbit in play. At the beginning of its owner's turn Magic Rabbit's attack increases by 1 permanently."),
+X("Other","BeeSoldier","Bee Soldier","Forest Creature · Token",0,2,8,"When Bee Soldier dies it deals 3 damage to the opponent."),
+X("Other","Initiate","Initiate","Blood Creature · Token",0,5,14,"While Vampire Elder is in play Initiates receive no damage."),
+X("Other","Golem","Golem","Creature · Token",3,3,10,"Golem receives no damage from spells and abilities. When Golem dies Golem is put into another random empty slot (with full life) and its owner loses 10 life.")
+];
+
+// Cartas repetidas entre escolas (mesma arte e mesmo texto)
+CARDS.forEach(c => { if (c.school === "Spirit" && (c.img === "DivineJustice" || c.img === "Angel")) c.dup = true; });
+
+const SCHOOL_COLORS = {
+  Fire:"#b8341f", Water:"#2a63ad", Air:"#7fa9cf", Earth:"#4d8a3a", Death:"#4b3a57", Holy:"#d9bf5c",
+  Mechanical:"#7b8087", Illusion:"#9a5bb8", Control:"#1f8a8a", Chaos:"#d1581a", Demonic:"#7a1c1c",
+  Sorcery:"#5a4bb0", Beast:"#8b6b3e", Goblin:"#6c8c2a", Forest:"#2f6b3f", Time:"#2c8fa8",
+  Spirit:"#cdbd82", Vampiric:"#8e1b3a", Cult:"#5c4a2a", Golem:"#8a6d4f", Other:"#5b5f66"
+};
+</script>
+
+<!-- ============================ LÓGICA ============================ -->
+<script>
+const root = document.getElementById("root");
+const selSchool = document.getElementById("school");
+const chkDups = document.getElementById("dups");
+const chkGuides = document.getElementById("guides");
+const info = document.getElementById("info");
+const EXTS = ["png", "jpg", "jpeg"];
+
+// opções de escola
+(function () {
+  const schools = [...new Set(CARDS.map(c => c.school))];
+  selSchool.innerHTML = '<option value="*">Todas (' + CARDS.filter(c => !c.dup).length + ')</option>' +
+    schools.map(s => '<option value="' + s + '">' + s + '</option>').join("");
+})();
+
+function textColorFor(hex) {
+  const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? "#111" : "#fff";
+}
+
+// tenta imagens/Nome.png, .jpg, .jpeg e depois imagens/NomeBig.*
+function loadArt(artEl, key) {
+  const cands = [];
+  [key, key + "Big"].forEach(k => EXTS.forEach(e => cands.push("imagens/" + k + "." + e)));
+  const img = new Image();
+  let i = 0;
+  img.alt = "";
+  img.onerror = () => {
+    i++;
+    if (i < cands.length) { img.src = cands[i]; }
+    else { artEl.classList.add("missing"); img.remove(); stats.missing++; updateInfo(); }
+  };
+  img.onload = () => { stats.found++; updateInfo(); };
+  img.src = cands[0];
+  artEl.appendChild(img);
+}
+
+const stats = { found: 0, missing: 0, total: 0 };
+function updateInfo() {
+  info.textContent = stats.total + " cartas · imagens encontradas: " + stats.found + " · sem imagem: " + stats.missing;
+}
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+function buildCard(c) {
+  const color = SCHOOL_COLORS[c.school] || "#555";
+  const card = el("div", "card");
+  card.style.setProperty("--c", color);
+  card.style.setProperty("--ct", textColorFor(color));
+
+  const frame = el("div", "frame");
+
+  const nb = el("div", "namebar");
+  nb.appendChild(el("div", "name", c.name));
+  nb.appendChild(el("div", "cost", String(c.cost)));
+  frame.appendChild(nb);
+
+  const art = el("div", "art");
+  const ph = el("div", "ph", c.img);
+  art.appendChild(ph);
+  loadArt(art, c.img);
+  frame.appendChild(art);
+
+  frame.appendChild(el("div", "typebar", c.type));
+
+  const tb = el("div", "textbox");
+  (c.text || "").split("\n").forEach(par => {
+    if (!par) return;
+    const p = el("p");
+    const m = par.match(/^(Activated ability \(cost \d+\)):\s*(.*)$/);
+    if (m) {
+      p.className = "act";
+      const b = el("b", null, m[1] + ": ");
+      p.appendChild(b);
+      p.appendChild(document.createTextNode(m[2]));
+    } else p.textContent = par;
+    tb.appendChild(p);
+  });
+  frame.appendChild(tb);
+  card.appendChild(frame);
+
+  if (c.atk !== null && c.life !== null) card.appendChild(el("div", "stats", c.atk + " / " + c.life));
+  card.appendChild(el("div", "setlabel", c.school === "Other" ? "Spectromancer · Other" : "Spectromancer · " + c.school));
+  return card;
+}
+
+function fitText() {
+  document.querySelectorAll(".textbox").forEach(tb => {
+    let fs = 7.4; tb.style.fontSize = fs + "pt";
+    while (tb.scrollHeight > tb.clientHeight + 0.5 && fs > 4.2) { fs -= 0.2; tb.style.fontSize = fs + "pt"; }
+  });
+  document.querySelectorAll(".name").forEach(n => {
+    let fs = 8.2; n.style.fontSize = fs + "pt";
+    while (n.scrollWidth > n.clientWidth + 0.5 && fs > 4.5) { fs -= 0.2; n.style.fontSize = fs + "pt"; }
+  });
+}
+
+function render() {
+  root.innerHTML = "";
+  stats.found = stats.missing = 0;
+  const school = selSchool.value;
+  const list = CARDS.filter(c => (school === "*" || c.school === school) && (chkDups.checked || !c.dup));
+  stats.total = list.length;
+  root.className = chkGuides.checked ? "guides" : "";
+  for (let i = 0; i < list.length; i += 9) {
+    const sheet = el("div", "sheet");
+    list.slice(i, i + 9).forEach(c => sheet.appendChild(buildCard(c)));
+    root.appendChild(sheet);
+  }
+  updateInfo();
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(fitText);
+}
+
+selSchool.onchange = chkDups.onchange = chkGuides.onchange = render;
+window.addEventListener("beforeprint", fitText);
+render();
+</script>
+</body>
+</html>

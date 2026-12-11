@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Spectromancer ÷3 - Cartas para impressão</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="cartas.css">
+<style>
+  html, body { margin: 0; padding: 0; }
+  body { font-family: Georgia, serif; background: #3a3d42; color: #222; }
+  .toolbar { position: sticky; top: 0; z-index: 10; background: #20232a; color: #eee; padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font: 14px system-ui, sans-serif; box-shadow: 0 2px 8px rgba(0,0,0,.4); }
+  .toolbar button, .toolbar select { font: inherit; padding: 6px 12px; border-radius: 6px; border: 1px solid #666; background: #2f343d; color: #fff; cursor: pointer; }
+  .toolbar button.primary { background: #2e7d32; border-color: #2e7d32; font-weight: 600; }
+  .toolbar label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+  .toolbar .info { opacity: .8; }
+  .hint, .adjlist { max-width: 900px; margin: 14px auto 0; padding: 0 16px; color: #ccc; font: 13px/1.5 system-ui, sans-serif; }
+  .hint code { background: #20232a; padding: 1px 5px; border-radius: 4px; }
+  .adjlist { background: #2a2d33; border-radius: 8px; padding: 12px 16px; margin-bottom: 24px; }
+  .adjlist h3 { margin: 0 0 8px; font-size: 15px; color: #fff; }
+  .adjlist table { border-collapse: collapse; width: 100%; }
+  .adjlist td { padding: 3px 8px; border-top: 1px solid #3a3e46; vertical-align: top; }
+  .adjlist td:first-child { white-space: nowrap; color: #fff; }
+  .sheet { width: 210mm; height: 297mm; margin: 16px auto; background: #fff; padding: 16.5mm 10.5mm; display: grid; grid-template-columns: repeat(3, 63mm); grid-auto-rows: 88mm; box-shadow: 0 4px 18px rgba(0,0,0,.5); overflow: hidden; }
+  .guides .card { outline: .12mm solid #aaa; outline-offset: -.12mm; }
+  @page { size: A4 portrait; margin: 0; }
+  @media print {
+    html, body { background: #fff; }
+    .toolbar, .hint, .adjlist { display: none !important; }
+    .sheet { margin: 0; box-shadow: none; page-break-after: always; break-after: page; }
+    .sheet:last-of-type { page-break-after: auto; break-after: auto; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <button class="primary" onclick="window.print()">Imprimir / Salvar em PDF</button>
+  <label>Escola: <select id="school"></select></label>
+  <label><input type="checkbox" id="dups"> repetidas (Espírito: Justiça Divina e Anjo)</label>
+  <label><input type="checkbox" id="onlyadj"> só cartas ajustadas ★</label>
+  <label><input type="checkbox" id="marks" checked> marcar ★ nas ajustadas</label>
+  <label><input type="checkbox" id="guides" checked> linhas de corte</label>
+  <span class="info" id="info"></span>
+</div>
+<div class="hint">
+  Valores <b>÷3</b> (vida inicial do jogador: 20). Poderes, custos e crescimento <b>não</b> foram divididos.
+  Cartas marcadas com ★ tiveram a regra ajustada à mão (lista no fim da página).
+  Imagens: coloque em <code>imagens/</code> com o nome da carta (ex.: <code>GoblinBerserker.png</code>, <code>.jpg</code> ou <code>.jpeg</code>; <code>GoblinBerserkerBig.jpg</code> também funciona).
+  Na impressão: A4, margens "Nenhuma", escala 100%, "Gráficos de segundo plano" ligado.
+</div>
+<div id="root"></div>
+<div class="adjlist" id="adjlist"></div>
+
+<script src="dados_cartas.js"></script>
+<script src="cartas_ui.js"></script>
+<script>
+const { CARDS, BY_ID, SCHOOLS } = SPEC;
+const root = document.getElementById('root');
+const selSchool = document.getElementById('school'), chkDups = document.getElementById('dups'), chkAdj = document.getElementById('onlyadj'),
+      chkMarks = document.getElementById('marks'), chkGuides = document.getElementById('guides'), info = document.getElementById('info');
+const isDup = k => k.school === 'Spirit' && BY_ID[k.id].school !== 'Spirit';
+const schools = [...new Set(CARDS.map(c => c.school))];
+selSchool.innerHTML = '<option value="*">Todas</option>' + schools.map(s => '<option value="' + s + '">' + s + ' (' + SCHOOLS[s].pt + ')</option>').join('');
+
+function render() {
+  root.innerHTML = '';
+  const sc = selSchool.value;
+  const list = CARDS.filter(c => (sc === '*' || c.school === sc) && (chkDups.checked || !isDup(c)) && (!chkAdj.checked || c.adj));
+  root.className = (chkGuides.checked ? 'guides ' : '') + (chkMarks.checked ? 'showadj' : '');
+  for (let i = 0; i < list.length; i += 9) {
+    const sheet = CARDUI.el('div', 'sheet');
+    list.slice(i, i + 9).forEach(c => sheet.appendChild(CARDUI.buildCard(c)));
+    root.appendChild(sheet);
+  }
+  info.textContent = list.length + ' cartas · ' + Math.ceil(list.length / 9) + ' folhas A4';
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => CARDUI.fitText());
+}
+selSchool.onchange = chkDups.onchange = chkAdj.onchange = chkMarks.onchange = chkGuides.onchange = render;
+window.addEventListener('beforeprint', () => CARDUI.fitText());
+
+// lista de ajustes
+const adj = CARDS.filter(c => c.adj && !isDup(c));
+document.getElementById('adjlist').innerHTML = '<h3>Cartas ajustadas ★ (' + adj.length + ')</h3><table>' +
+  adj.map(c => '<tr><td>' + c.name + '</td><td>' + c.adj + '</td></tr>').join('') + '</table>';
+render();
+</script>
+</body>
+</html>

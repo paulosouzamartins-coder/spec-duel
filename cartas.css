@@ -1,0 +1,35 @@
+/* estilo da carta full-art (63 x 88 mm) - compartilhado por cartas_div3.html e simulador.html */
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Lato:wght@400;700&display=swap');
+* { box-sizing: border-box; }
+.card {
+  --serif: 'Cinzel', 'Trajan Pro', 'Palatino Linotype', Georgia, serif;
+  --sans: 'Lato', 'Open Sans', 'Segoe UI', Helvetica, Arial, sans-serif;
+  width: 63mm; height: 88mm; position: relative; overflow: hidden; background: #0c0c10; color: #fff; font-family: var(--sans);
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+/* arte em tela cheia, atras de tudo */
+.art { position: absolute; inset: 0; background: #16161c; overflow: hidden; }
+.art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.art .ph { position: absolute; left: 12mm; right: 12mm; top: 20mm; display: none; text-align: center; color: rgba(255,255,255,.55); font: 700 7pt/1.2 var(--sans); letter-spacing: .3pt; }
+.art.missing { background:
+  radial-gradient(ellipse at 50% 38%, var(--cl) -40%, var(--c) 18%, var(--cd) 78%),
+  #111; }
+.art.missing::after { content: ''; position: absolute; inset: 0; opacity: .25;
+  background: repeating-linear-gradient(35deg, rgba(0,0,0,.35) 0 1.6mm, rgba(255,255,255,.05) 1.6mm 3.2mm); }
+.art.missing .ph { display: block; z-index: 1; }
+.frame { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.frame .num { fill: #fff; font-family: var(--serif); font-weight: 700; paint-order: stroke; stroke: rgba(0,0,0,.85); stroke-width: 7px; stroke-linejoin: round; }
+.frame .num.big { stroke-width: 6px; }
+.frame .adjm { display: none; }
+.showadj .frame .adjm { display: inline; }
+.name { position: absolute; left: 13mm; right: 11.5mm; top: 1mm; height: 5mm; display: flex; align-items: center; justify-content: center;
+  font: 700 8.4pt/1 var(--serif); color: #cdbdf2; text-shadow: 0 .2mm .4mm #000; white-space: nowrap; overflow: hidden; letter-spacing: .15pt; }
+.tpanel { position: absolute; left: 11mm; top: 55.4mm; width: 41mm; height: 27.2mm; display: flex; flex-direction: column; overflow: hidden; }
+.typel { flex: none; text-align: center; font: 700 6.2pt/1 var(--sans); color: #fff; padding-bottom: .9mm; border-bottom: .2mm solid rgba(255,255,255,.28); margin-bottom: .9mm; white-space: nowrap; overflow: hidden; letter-spacing: .2pt; }
+.textbox { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: center; font: 400 6.9pt/1.2 var(--sans); color: #f2f2f4; }
+.textbox p { margin: 0 0 .8mm; }
+.textbox p:last-child { margin-bottom: 0; }
+.textbox p.act b { font-weight: 700; margin-right: .5mm; }
+.orb { display: inline-block; width: 1.9mm; height: 1.9mm; border-radius: 50%; vertical-align: -.25mm; margin-right: .2mm;
+  background: radial-gradient(circle at 35% 30%, #d6d9df, #7c828c 55%, #3a3e45); box-shadow: 0 0 0 .15mm #1a1b1f; }
+.setlabel { position: absolute; left: 12mm; right: 12mm; bottom: 3.9mm; text-align: center; font: 400 3.9pt/1 var(--sans); color: rgba(255,255,255,.55); white-space: nowrap; overflow: hidden; letter-spacing: .15pt; }

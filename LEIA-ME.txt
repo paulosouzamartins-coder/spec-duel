@@ -1,0 +1,29 @@
+SPECTROMANCER ÷3
+Mantenha todos os arquivos na mesma pasta (a subpasta imagens/ fica ao lado deles).
+
+simulador.html     -> jogar/testar (abra no Chrome ou Edge)
+cartas_div3.html   -> cartas ÷3 para imprimir (A4, 9 por folha, 63x88 mm)
+cartas.html        -> cartas com os valores ORIGINAIS (sem divisão)
+baixar_imagens.py  -> opcional: python baixar_imagens.py baixa as artes originais para imagens/
+imagens/           -> suas imagens: NomeDaCarta.png, .jpg ou .jpeg (ex.: GoblinBerserker.png)
+                      (o nome original do site, como GoblinBerserkerBig.jpg, também funciona)
+
+--- ESTILO FULL ART (atualização) ---
+As cartas de cartas_div3.html e o preview do simulador agora usam o layout das referências:
+arte em tela cheia atrás de tudo (imagens/<Id>.png|jpg|jpeg, proporção ideal 63:88, ex. 1260x1760 px;
+deixe a parte inferior com arte "tranquila", pois o painel de texto é 76% opaco), cabeçalho de metal com
+nome, faixa roxa à esquerda com o custo (coração = custo em vida dos Vampiros), losango = tipo da carta
+(espada = criatura, estrela = feitiço, raio = habilidade), medalhão = escola, ★ dourada = carta ajustada
+no ÷3, painel de texto translúcido, vida (vermelho, esq.) e ataque (aço, dir.).
+Para imprimir: Ctrl+P, A4, margens "Nenhuma", ative "Gráficos de segundo plano".
+Fontes Cinzel/Lato vêm do Google Fonts (precisa de internet; sem ela usa Georgia/Segoe UI).
+
+--- PORTUGUÊS ---
+Nomes, tipos, textos das cartas, log e regras do simulador estão em português (tabela PT dentro de dados_cartas.js;
+os nomes originais em inglês ficam em k.en). Os arquivos de imagem continuam com o ID original (ex.: imagens/FireElemental.png).
+Glossário: poder · crescimento · faixa (slot) · invocar · conjurar · dono · oponente · vizinha · oposta · bloqueada ·
+muralha · atordoar · ficha (token). Para ajustar um termo, edite a tabela PT em dados_cartas.js.
+Obs.: cartas.html (escala original, 1ª versão) continua em inglês.
+
+--- ANIMAÇÃO DE ATAQUE ---
+No simulador, no fim do turno cada criatura ataca uma de cada vez (da esquerda para a direita): ela avança, o golpe acerta, o alvo treme e mostra o dano flutuante. A velocidade segue o seletor "Velocidade".
