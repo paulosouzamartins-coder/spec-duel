@@ -15,7 +15,6 @@
   #top h1 { font-size:16px; margin:0 8px 0 0; } #turninfo { color:var(--dim); flex:1; min-width:160px; }
   body { display:flex; flex-direction:column; }
   #top { flex:none; }
-  @media (max-width:980px) { html, body { overflow:auto; } #app { grid-template-columns:1fr; } }
   .pbar { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:8px 12px; display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; }
   .pbar.turn { border-color:var(--acc); box-shadow:0 0 0 1px var(--acc) inset; }
   .pname { font-weight:700; min-width:130px; } .pname small { display:block; color:var(--dim); font-weight:400; }
@@ -89,7 +88,6 @@
   #pvtxt b { color:var(--txt); } .pvempty { color:var(--dim); padding:40px 10px; }
   .cr .cn { font-size:clamp(10px, calc(var(--cw) * .085), 19px); } .cr .cs { font-size:clamp(12px, calc(var(--cw) * .1), 22px); line-height:1.35; padding:2px calc(var(--cw) * .05); }
   .float { font-size:clamp(22px, calc(var(--cw) * .2), 40px); }
-  @media (max-width:980px) { html, body { overflow:auto; } #app { grid-template-columns:1fr; } }
   #ov { position:absolute; left:0; right:0; z-index:50; background:rgba(6,8,12,.7); border-radius:10px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; }
   #ov .ovt { font:700 17px/1.2 system-ui; color:#fff; text-shadow:0 1px 4px #000; text-align:center; } #ov .ovt b { color:var(--acc); }
   #ov .ovs { font-size:14px; color:#ffd9a0; text-align:center; min-height:18px; }
@@ -191,6 +189,33 @@
   .rd { width:26px; height:26px; border-radius:50%; border:2px solid #4a4a58; font:700 12px/22px system-ui; color:var(--dim); }
   .rd.done { background:#2e7d32; border-color:#4caf50; color:#fff; } .rd.cur { border-color:var(--gold); color:var(--gold); box-shadow:0 0 10px var(--gold); }
   #clock { font:700 13px system-ui; color:#9be29f; } #clock.low { color:#ff6b6b; }
+
+  /* ===== layout mobile (retrato / telas estreitas) ===== */
+  #msheet { position:fixed; inset:0; z-index:75; background:rgba(5,6,10,.86); display:none; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:10px; }
+  #msheet.show { display:flex; animation:fadein .15s; } #msheet .holder { zoom:var(--sz,1); border-radius:6px; box-shadow:0 0 24px 4px rgba(0,0,0,.8); } #msheet .why { color:#ffd9a0; font-size:13px; text-align:center; min-height:18px; }
+  #msheet .row { margin:0; gap:12px; } #msheet button { font-size:16px; padding:9px 26px; }
+  @media (max-width:900px) {
+    html, body { overflow:hidden; height:100dvh; }
+    #app { display:flex; flex-direction:column; gap:4px; padding:4px 5px; overflow:hidden; }
+    #main { order:1; flex:none; gap:4px; } #left { order:2; flex:1; min-height:0; gap:0; } #preview, #log { display:none; }
+    #orow, #mrow { flex-wrap:wrap; gap:4px; }
+    #orow .pbar, #mrow .pbar { flex:1 1 100%; padding:3px 8px; gap:8px; } .pname { min-width:64px; font-size:12px; line-height:1.15; } .pname small { font-size:10px; }
+    .hp { min-width:80px; height:18px; } .hp b { line-height:18px; font-size:11px; }
+    #oppow { flex:1 1 100%; gap:3px; } #oppow .hhead { flex:1; width:auto; min-width:0; padding:1px; }
+    .hhead .hl { font-size:8px; letter-spacing:0; } .hhead .hv, #hand .hhead .hv { font-size:13px; } .hhead .hv small { font-size:8px; }
+    #ctrl { flex:1 1 100%; max-width:100%; padding:3px 6px; gap:6px; justify-content:space-between; }
+    #ctrl .spd, #ctrl select, #bRules, #bNew { display:none !important; } #ctrltop { max-width:none; flex:1 1 100%; font-size:11px; } #handtitle { display:none; } #hint { margin:0; }
+    #ctrl .row { flex:1 1 0; margin:0; } #left > #hand { flex:1 1 auto; min-height:0; } #ctrl button { padding:6px 10px; font-size:13px; } #bPass { flex:1; } #clock { font-size:12px; }
+    #board { padding:4px 5px; gap:4px 5px; } .slot.sep { margin-bottom:3px; }
+    .cr .cn { font-size:7.5px; padding:1px; } .cr .cs { font-size:10px; line-height:13px; padding:1px 3px; } .cr .ic { font-size:9px; bottom:15px; } .cr .tok { font-size:8px; bottom:15px; } .float { font-size:18px; }
+    #hand { padding:4px; max-height:none !important; overflow-y:auto; overflow-x:hidden; } .hcols { gap:3px 4px; } .hcol { gap:3px; } .hlist { gap:3px; }
+    .hc { border-width:1.5px; border-radius:6px; } .hc .hs { font-size:9px; line-height:13px; left:2px; right:2px; bottom:2px; } .hc .hs span { padding:0 2px; border-radius:4px; } .hc .hco { min-width:15px; height:15px; font-size:10px; line-height:12px; top:2px; right:2px; }
+    .hc:hover { transform:none; } .cr, .slot:hover .cr { translate:none; scale:1; }
+    .box { padding:12px 14px; } .frm { grid-template-columns:1fr; gap:4px 0; } .frm label { margin-top:6px; }
+    #clsGrid { grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); } #clsRoom { flex-wrap:wrap; }
+    .mopt { padding:16px 14px; } .mopt i { font-size:30px; } .msub { margin-bottom:16px; }
+    #ov { position:fixed !important; top:0 !important; height:100dvh !important; border-radius:0; z-index:80; } #ov .ovt { font-size:15px; padding:0 8px; }
+  }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } #amb { display:none; } }
 </style>
 </head>
@@ -212,6 +237,8 @@
     <div id="log"></div>
   </div>
 </div>
+
+<div id="msheet"><div id="sheetcard"></div><div class="why" id="sheetwhy"></div><div class="row" style="justify-content:center"><button id="sheetPlay" class="primary">Jogar</button><button id="sheetClose">Fechar</button></div></div>
 
 <div class="modal" id="mSetup"><div class="box">
   <h2>Nova partida</h2>
@@ -376,7 +403,8 @@ function showPlayed(pi, m, go, auto) {
     sub = c ? 'Alvo: <b>' + BY_ID[c.id].name + '</b> (faixa ' + (m.t.s + 1) + ')' : 'Faixa ' + (m.t.s + 1);
     const el = board.children[rowIdx(m.t.p, m.t.s)]; if (el) el.classList.add('tg');
   }
-  const ov = CARDUI.el('div'); ov.id = 'ov'; ov.style.top = board.offsetTop + 'px'; ov.style.height = bh + 'px'; ov.style.setProperty('--c', SCHOOLS[k.school].color); ov.style.setProperty('--ovz', Math.max(.6, Math.min(1.5, (bh - 130) / 333)).toFixed(2));
+  closeSheet();
+  const ov = CARDUI.el('div'); ov.id = 'ov'; ov.style.top = board.offsetTop + 'px'; ov.style.height = bh + 'px'; ov.style.setProperty('--c', SCHOOLS[k.school].color); ov.style.setProperty('--ovz', (MOB() ? Math.max(.6, Math.min(1.5, (innerWidth - 30) / 238, (innerHeight - 190) / 333)) : Math.max(.6, Math.min(1.5, (bh - 130) / 333))).toFixed(2));
   const t = CARDUI.el('div', 'ovt'); t.innerHTML = '<b>' + P.name + '</b> ' + (k.kind === 'creature' ? 'invoca' : k.kind === 'ability' ? 'usa a habilidade' : 'conjura') + ' <b>' + k.name + '</b>'; ov.appendChild(t);
   const h = CARDUI.el('div', 'holder'); h.appendChild(CARDUI.buildCard(k)); ov.appendChild(h);
   ov.appendChild(CARDUI.el('div', 'ovs')); ov.lastChild.innerHTML = sub;
@@ -458,12 +486,23 @@ $('bPass').onclick = () => { if (!isMyAction()) return; pending = null; netSend(
 let flashT; function flash(m) { $('hint').textContent = m; clearTimeout(flashT); flashT = setTimeout(render, 2200); }
 
 /* ------------------------ desenho ------------------------ */
+const MOB = () => innerWidth <= 900;
+function closeSheet() { $('msheet').classList.remove('show'); }
+function openSheet(k, playId) {
+  const sc = $('sheetcard'); sc.innerHTML = ''; const h = CARDUI.el('div', 'holder'); h.appendChild(CARDUI.buildCard(k)); sc.appendChild(h);
+  $('msheet').style.setProperty('--sz', Math.max(.6, Math.min(1.7, (innerWidth - 36) / 238, (innerHeight - 150) / 333)).toFixed(2)); $('msheet').classList.add('show'); CARDUI.fitText(sc);
+  const pb = $('sheetPlay'), vp = viewer(); pb.style.display = playId ? '' : 'none'; let why = '';
+  if (playId) { const ok = isMyAction() && G.turn === vp && E.canPlay(G, vp, playId); pb.disabled = !ok; if (!ok) why = isMyAction() ? 'Sem poder, ação ou alvo para jogar esta carta agora.' : 'Aguarde a sua vez.'; pb.onclick = () => { closeSheet(); onHand(playId); }; }
+  $('sheetwhy').textContent = why;
+}
+$('sheetClose').onclick = closeSheet; $('msheet').onclick = e => { if (e.target === $('msheet')) closeSheet(); };
 function previewCard(k, c) {
+  if (MOB()) return;
   const pv = $('preview'); pv.innerHTML = '';
   const holder = CARDUI.el('div', 'holder swap'); holder.appendChild(CARDUI.buildCard(k)); pv.appendChild(holder); pv.style.setProperty('--c', SCHOOLS[k.school].color);
   CARDUI.fitText(pv);
 }
-function bindHover(elm, k, c) { elm.onmouseenter = () => previewCard(k, c); elm.onclick = elm.onclick || (() => previewCard(k, c)); }
+function bindHover(elm, k, c) { elm.onmouseenter = () => previewCard(k, c); elm.onclick = elm.onclick || (() => { if (MOB()) { if (!pending) openSheet(k, null); } else previewCard(k, c); }); }
 
 const lastVal = {}; function pop(el, key, val) { if (key in lastVal && lastVal[key] !== val) el.classList.add('pop'); lastVal[key] = val; }
 function pbar(pi) {
@@ -557,7 +596,7 @@ function renderHand() {
       st.innerHTML = k.kind === 'creature' ? '<span class="a">⚔ ' + k.atk + '</span><span class="l">❤ ' + k.life + '</span>' : '<span class="x">' + (k.kind === 'ability' ? '⚡' : '✦') + '</span>' + (k.lc ? '<span class="l">−' + k.lc + '❤</span>' : '');
       h.appendChild(st);
       h.appendChild(CARDUI.el('div', 'hco' + (cost > k.cost ? ' up' : cost < k.cost ? ' dn' : ''), String(cost)));
-      h.onclick = () => { previewCard(k); onHand(k.id); }; bindHover(h, k, null); if (k.lc) h.title = k.name + ' — custa ' + k.lc + ' de vida';
+      h.onclick = () => { if (MOB() && !pending) openSheet(k, k.id); else { previewCard(k); onHand(k.id); } }; bindHover(h, k, null); if (k.lc) h.title = k.name + ' — custa ' + k.lc + ' de vida';
       lst.appendChild(h);
     });
     col.appendChild(lst); cols.appendChild(col);
@@ -580,7 +619,15 @@ function renderLog() {
 }
 function fitLayout() {
   const root = document.documentElement, app = $('app'), left = $('left'), main = $('main'), set = (k, v) => root.style.setProperty(k, v);
-  if (innerWidth <= 980) { set('--cw', '80px'); set('--cwh', '80px'); set('--pz', '1'); return; }
+  if (MOB()) {
+    const W = innerWidth, cols = document.querySelector('.hcols'), nc = cols ? cols.children.length : 5;
+    set('--cw', Math.max(40, Math.min(110, Math.floor((W - 10 - 10 - 5 * 5) / 6))) + 'px');
+    let cwh = Math.floor((W - 10 - 8 - (nc - 1) * 4) / nc);
+    const rows = cols ? Math.max(1, ...[...cols.children].map(c => c.lastChild.children.length)) : 4;
+    const avail = innerHeight - main.offsetHeight - 8 - 12 - 4 * 8 - ($('hand').querySelector('.hhead') ? $('hand').querySelector('.hhead').offsetHeight : 34);
+    cwh = Math.max(44, Math.min(cwh, 84, Math.floor((avail - (rows - 1) * 3) / rows * 3 / 4)));
+    set('--cwh', cwh + 'px'); return;
+  }
   const H = app.clientHeight - 16, W = left.clientWidth;
   // mao: ocupa a largura da coluna esquerda
   const cols = document.querySelector('.hcols'), nc = cols ? cols.children.length : 5, units = cols ? (+cols.dataset.units || nc) : nc;
@@ -597,7 +644,7 @@ function fitLayout() {
   let cw = k > 0 ? (availB - F) / k : 80; cw = Math.max(40, Math.floor(Math.min(cw, availW / 6, 260)));
   set('--cw', cw + 'px');
 }
-window.addEventListener('resize', () => { if (G) fitLayout(); });
+window.addEventListener('resize', () => { if (G) fitLayout(); }); window.addEventListener('orientationchange', () => setTimeout(() => { if (G) fitLayout(); }, 200));
 function render() {
   if (!G) return;
   $('turninfo').textContent = G.winner != null ? 'Fim de jogo' : 'Turno ' + G.n + ' · vez de ' + G.P[G.turn].name;

@@ -32,3 +32,8 @@ MENU INICIAL (simulador.html)
 - Campanha: 8 rounds contra classes sorteadas (sem repetir, nunca a sua). Inimigos com vida e poder normais; so a CPU fica mais inteligente a cada round.
 - VS CPU: o simulador completo de antes, com todas as opcoes.
 - PVP Online: P2P via PeerJS (precisa de internet para o servidor publico de salas). Os dois digitam o mesmo numero de sala. Vida 20, 60 s por acao, classe escolhida antes.
+
+CELULAR / TELA ESTREITA (largura <= 900 px)
+- O layout muda para uma coluna: barra do oponente + poderes, tabuleiro, suas barras/botoes e a mao embaixo.
+- Toque numa carta da mao ou numa criatura para ver a carta grande; na mao ha o botao "Jogar".
+- Carta jogada pela IA aparece em tela cheia com OK. Use o celular em pe (retrato).
