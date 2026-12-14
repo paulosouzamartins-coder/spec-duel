@@ -27,3 +27,8 @@ Obs.: cartas.html (escala original, 1ª versão) continua em inglês.
 
 --- ANIMAÇÃO DE ATAQUE ---
 No simulador, no fim do turno cada criatura ataca uma de cada vez (da esquerda para a direita): ela avança, o golpe acerta, o alvo treme e mostra o dano flutuante. A velocidade segue o seletor "Velocidade".
+
+MENU INICIAL (simulador.html)
+- Campanha: 8 rounds contra classes sorteadas (sem repetir, nunca a sua). Inimigos com vida e poder normais; so a CPU fica mais inteligente a cada round.
+- VS CPU: o simulador completo de antes, com todas as opcoes.
+- PVP Online: P2P via PeerJS (precisa de internet para o servidor publico de salas). Os dois digitam o mesmo numero de sala. Vida 20, 60 s por acao, classe escolhida antes.

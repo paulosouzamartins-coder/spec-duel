@@ -140,7 +140,7 @@ function loadArt(artEl, key, onFound) {
 function buildCard(k, opts) {
   opts = opts || {};
   const color = (SCHOOLS[k.school] || {}).color || '#555';
-  const card = el('div', 'card' + (k.kind === 'creature' ? ' cr' : ' sp'));
+  const card = el('div', 'card' + (k.kind === 'creature' ? ' kcr' : ' ksp'));
   card.style.setProperty('--c', color); card.style.setProperty('--cl', mix(color, 255, .55)); card.style.setProperty('--cd', mix(color, 0, .6));
   const art = el('div', 'art'); art.appendChild(el('div', 'ph', k.id)); loadArt(art, k.id); card.appendChild(art);
   card.insertAdjacentHTML('beforeend', frameSVG(k, color));
@@ -156,7 +156,6 @@ function buildCard(k, opts) {
     tb.appendChild(p);
   });
   tp.appendChild(tb); card.appendChild(tp);
-  card.appendChild(el('div', 'setlabel', 'Spectromancer ÷3 · ' + ((SCHOOLS[k.school] || {}).pt || k.school) + (k.adj ? ' ★' : '')));
   return card;
 }
 

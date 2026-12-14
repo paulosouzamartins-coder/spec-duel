@@ -24,7 +24,7 @@
 .showadj .frame .adjm { display: inline; }
 .name { position: absolute; left: 13mm; right: 11.5mm; top: 1mm; height: 5mm; display: flex; align-items: center; justify-content: center;
   font: 700 8.4pt/1 var(--serif); color: #cdbdf2; text-shadow: 0 .2mm .4mm #000; white-space: nowrap; overflow: hidden; letter-spacing: .15pt; }
-.tpanel { position: absolute; left: 11mm; top: 55.4mm; width: 41mm; height: 27.2mm; display: flex; flex-direction: column; overflow: hidden; }
+.tpanel { position: absolute; left: 11mm; top: 55.4mm; width: 41mm; height: 28.4mm; display: flex; flex-direction: column; overflow: hidden; }
 .typel { flex: none; text-align: center; font: 700 6.2pt/1 var(--sans); color: #fff; padding-bottom: .9mm; border-bottom: .2mm solid rgba(255,255,255,.28); margin-bottom: .9mm; white-space: nowrap; overflow: hidden; letter-spacing: .2pt; }
 .textbox { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: center; font: 400 6.9pt/1.2 var(--sans); color: #f2f2f4; }
 .textbox p { margin: 0 0 .8mm; }

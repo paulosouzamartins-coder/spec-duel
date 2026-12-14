@@ -540,6 +540,23 @@ function aiPick(G, pi) {
   for (const m of moves(G, pi)) { const s = simulate(G, pi, m); if (s > bs) { bs = s; best = m; } }
   return best;
 }
+// IA mais forte: media de varias simulacoes e, opcionalmente, olhando a melhor resposta do oponente (2 niveis)
+function simulateDeep(G, pi, m, deep) {
+  const C = cloneG(G); C.rs = (Math.random() * 2 ** 31) | 0;
+  if (m) play(C, pi, m.id, m.t);
+  if (C.winner == null) finishTurn(C);
+  if (deep && C.winner == null) {
+    const op = 1 - pi; C.turn = op; C.n++; startTurn(C);
+    if (C.winner == null) { const om = aiPick(C, op); if (om) play(C, op, om.id, om.t); if (C.winner == null) finishTurn(C); }
+  }
+  return evalState(C, pi);
+}
+function aiPickPro(G, pi, samples, deep) {
+  const avg = m => { let t = 0; for (let i = 0; i < samples; i++) t += simulateDeep(G, pi, m, deep); return t / samples; };
+  let best = null, bs = avg(null) - 0.5;
+  for (const m of moves(G, pi)) { const v = avg(m); if (v > bs) { bs = v; best = m; } }
+  return best;
+}
 function randomPick(G, pi) { const m = moves(G, pi); return m.length && Math.random() < 0.9 ? m[Math.floor(Math.random() * m.length)] : null; }
 // joga o turno inteiro da IA (usado nos testes)
 function aiTurn(G, pi, picker) {
@@ -550,7 +567,7 @@ function aiTurn(G, pi, picker) {
   if (G.winner == null && G.turn === pi) { const P = G.P[pi]; if (P.played === 0) pass(G, pi); else { P.left = 0; P.xs = 0; P.xc = 0; endTurn(G); } }
 }
 
-const ENGINE = { SL, K, getAtk, growth, costOf, newGame, cloneG, play, pass, endTurn, finishTurn, attackBegin, attackNext, attackEnd, canPlay, targetsFor, actionsLeft, moves, aiPick, aiTurn, randomPick, evalState, BY_ID, CLASSES, ELEMENTS };
+const ENGINE = { SL, K, getAtk, growth, costOf, newGame, cloneG, play, pass, endTurn, finishTurn, attackBegin, attackNext, attackEnd, canPlay, targetsFor, actionsLeft, moves, aiPick, aiPickPro, aiTurn, randomPick, evalState, BY_ID, CLASSES, ELEMENTS };
 if (typeof module !== 'undefined' && module.exports) module.exports = ENGINE;
 root.ENGINE = ENGINE;
 })(typeof window !== 'undefined' ? window : globalThis);
