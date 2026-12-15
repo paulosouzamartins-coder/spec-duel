@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Spectromancer ÷3 - Simulador</title>
+<title>Spectromancer - Simulador</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="cartas.css">
 <style>
@@ -191,6 +191,10 @@
   #clock { font:700 13px system-ui; color:#9be29f; } #clock.low { color:#ff6b6b; }
 
   /* ===== layout mobile (retrato / telas estreitas) ===== */
+  #abilfloat { position:fixed; z-index:40; display:none; pointer-events:none; zoom:var(--az,.8); filter:drop-shadow(0 8px 14px rgba(0,0,0,.7)); animation:abilin .3s ease-out; }
+  #abilfloat.show { display:block; } #abilfloat .tag { text-align:center; font:700 12px var(--serif); letter-spacing:.1em; color:#f1dfa8; text-shadow:0 1px 4px #000; margin-bottom:4px; }
+  @keyframes abilin { from { opacity:0; transform:translateX(-14px); } to { opacity:1; transform:none; } }
+  #sheetcard { display:flex; gap:8px; align-items:flex-start; justify-content:center; }
   #msheet { position:fixed; inset:0; z-index:75; background:rgba(5,6,10,.86); display:none; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:10px; }
   #msheet.show { display:flex; animation:fadein .15s; } #msheet .holder { zoom:var(--sz,1); border-radius:6px; box-shadow:0 0 24px 4px rgba(0,0,0,.8); } #msheet .why { color:#ffd9a0; font-size:13px; text-align:center; min-height:18px; }
   #msheet .row { margin:0; gap:12px; } #msheet button { font-size:16px; padding:9px 26px; }
@@ -238,6 +242,7 @@
   </div>
 </div>
 
+<div id="abilfloat"></div>
 <div id="msheet"><div id="sheetcard"></div><div class="why" id="sheetwhy"></div><div class="row" style="justify-content:center"><button id="sheetPlay" class="primary">Jogar</button><button id="sheetClose">Fechar</button></div></div>
 
 <div class="modal" id="mSetup"><div class="box">
@@ -246,21 +251,14 @@
     <label>Modo</label><select id="fMode"><option value="ai">Você (Jogador 1) contra a IA</option><option value="hot">Dois jogadores na mesma tela</option><option value="aivai">IA contra IA (assistir)</option></select>
     <label>Classe do Jogador 1</label><select id="fC0"></select>
     <label>Classe do Jogador 2</label><select id="fC1"></select>
-    <label>Cartas</label><select id="fSel"><option value="random">Aleatórias: 4 por escola (20 cartas), como no jogo</option><option value="all">Todas as cartas das 5 escolas (para testar)</option></select>
-    <label>Quem começa</label><select id="fFirst"><option value="rand">Aleatório</option><option value="0">Jogador 1</option><option value="1">Jogador 2</option></select>
     <label>Vida inicial</label><input type="number" id="fLife" value="20" min="5" max="99">
-    <label>Poder inicial</label><input type="number" id="fStart" value="0" min="0" max="20">
-    <label>Crescimento base</label><input type="number" id="fGrow" value="1" min="0" max="5">
-    <label>Compensação do 2º jogador</label><select id="fComp"><option value="0">nenhuma</option><option value="1" selected>+1 de poder em tudo no início</option><option value="2">+2 de poder em tudo no início</option></select>
-    <label>Habilidades das Bestas</label><select id="fAbil"><option value="0" selected>gastam a ação do turno (como uma carta)</option><option value="1">não gastam a ação (grátis, só custam poder)</option></select>
   </div>
-  <p style="font-size:12px;color:var(--dim);margin-top:10px">As classes têm 4 elementos (Fogo, Água, Ar, Terra) + 1 escola própria. Vida 20 = 60 ÷ 3.</p>
   <div class="row"><button id="bRulesFromSetup">Ver regras</button><button id="bSetupBack">Menu</button><button class="primary" id="bStart">Começar</button></div>
 </div></div>
 
 
 <div id="menu"><div class="mbox">
-  <div class="mlogo">SPECTROMANCER<small>÷3</small></div>
+  <div class="mlogo">SPECTROMANCER</div>
   <div class="msub">Escolha como jogar</div>
   <div class="mopts">
     <button class="mopt" data-m="camp"><i>⚔</i><b>Campanha</b><span>8 rounds contra classes aleatórias, cada vez mais difíceis. Perdeu, acabou.</span></button>
@@ -287,32 +285,15 @@
   <div class="row" style="justify-content:center"><button id="bAgain" class="primary">Jogar de novo (mesma config)</button><button id="bSetup2">Configurar</button><button id="bClose">Ver o tabuleiro</button></div></div></div>
 
 <div class="modal" id="mRules"><div class="box">
-  <h2>Regras implementadas e suposições</h2>
-  <h3>Como se joga</h3>
+  <h2>Regras</h2>
   <ul>
-    <li><b>Objetivo:</b> zerar a vida do oponente (20 no início, que é 60 ÷ 3).</li>
-    <li><b>Cada jogador</b> tem 5 escolas de poder: Fogo, Água, Ar, Terra + a escola da sua classe. No modo aleatório você recebe 4 cartas por escola (uma de cada nível); no modo "todas" recebe todas. As cartas nunca acabam: pode jogar a mesma de novo.</li>
-    <li><b>Início do turno:</b> cada poder cresce em 1 (mais bônus de criaturas), depois acontecem os efeitos "no início do turno".</li>
-    <li><b>Você joga 1 carta por turno</b>, pagando o custo com o poder da escola (o poder é gasto). Criatura vai para uma faixa vazia (6 faixas); feitiço faz efeito na hora.</li>
-    <li><b>Depois da carta, todas as suas criaturas atacam</b>, da esquerda para a direita. O atacante bate na criatura da faixa oposta (sem contra-ataque); se a faixa oposta está vazia, bate no jogador. Criaturas recém-invocadas só atacam no turno seguinte (exceções nas cartas).</li>
-    <li>Depois dos ataques, os efeitos de "fim do turno". Se você não jogar nada, pode encerrar o turno com o botão.</li>
-  </ul>
-  <h3>Versão ÷3</h3>
-  <ul>
-    <li>Vida, ataque e dano foram divididos por 3 (arredondando para o mais próximo, mínimo 1). Poderes, custos e crescimento <b>não</b>.</li>
-    <li>Cartas com ★ foram ajustadas à mão. Ver a lista em <code>cartas_div3.html</code>.</li>
-    <li>Crescimento permanente de ataque (Urso Zangadíssimo, Carniçal, Zelote, Carcaju, Golem etc.) usa <b>pontos de crescimento</b> (ícone 🌱 na criatura): ataque = (valor original + pontos) ÷ 3, arredondado.</li>
-    <li>Ataque dos Elementais e dano ligado a poder, custo ou contagem = valor ÷ 3, arredondado para cima.</li>
-  </ul>
-  <h3>Suposições minhas (não confirmadas nas regras oficiais)</h3>
-  <ul>
-    <li>Poder inicial 0 e o crescimento acontece no <i>início</i> do seu turno (1º turno = 1 de poder). Todos configuráveis ao iniciar.</li>
-    <li><b>Compensação do 2º jogador:</b> nos meus testes IA × IA, quem começa vencia ~63% das vezes sem compensação e ~49% com +1 de poder inicial para o 2º jogador. Por isso é o padrão.</li>
-    <li>Habilidades das Bestas aparecem na mão (quando a besta está em jogo) e gastam a ação do turno. Dá para mudar na configuração.</li>
-    <li>"Pular o próximo turno" cancela a carta, o ataque e os efeitos do turno, mas o poder ainda cresce.</li>
-    <li>Protetor Arbóreo reduz o dano de feitiços inimigos ao dono e às criaturas dele. Vida do jogador não passa do máximo ao curar.</li>
-    <li>Efeitos de vários "ataques adicionais" (Monumento à Fúria, Sacerdotisa dos Instantes, Adestrador de Golens) são aplicados por criatura.</li>
-    <li>Tudo foi testado automaticamente (milhares de partidas sem erro), mas pode haver detalhes diferentes do jogo original.</li>
+    <li><b>Objetivo:</b> zerar a vida do oponente.</li>
+    <li><b>Poderes:</b> cada jogador tem 5 escolas de poder: Fogo, Água, Ar, Terra e a escola da sua classe. Você recebe 4 cartas aleatórias por escola. As cartas nunca acabam: pode jogar a mesma de novo.</li>
+    <li><b>Início do turno:</b> cada poder cresce em 1 (mais bônus de criaturas), depois acontecem os efeitos de "início do turno". O jogador que começa é sorteado e o segundo jogador começa com +1 de poder em tudo.</li>
+    <li><b>Sua jogada:</b> 1 carta por turno, pagando o custo com o poder da escola (o poder é gasto). Criatura vai para uma faixa vazia (6 faixas); feitiço faz efeito na hora. Na classe Mestre das Feras, usar a habilidade de uma besta também gasta a jogada do turno.</li>
+    <li><b>Ataques:</b> depois da carta, todas as suas criaturas atacam, da esquerda para a direita. O atacante bate na criatura da faixa oposta (sem contra-ataque); se a faixa está vazia, bate no jogador. Criaturas recém-invocadas só atacam no turno seguinte (exceções nas cartas).</li>
+    <li><b>Fim do turno:</b> acontecem os efeitos de "fim do turno". Se não quiser jogar nada, encerre o turno com o botão.</li>
+    <li>"Pular o próximo turno" cancela a carta, o ataque e os efeitos do turno, mas o poder ainda cresce. A vida do jogador não passa do máximo ao curar.</li>
   </ul>
   <div class="row"><button class="primary" id="bRulesClose">Fechar</button></div>
 </div></div>
@@ -332,18 +313,18 @@ let mode = 'vs', S = 0, camp = null, busy = false, G = null, cfg = null, pending
 
 /* ------------------------ configuração ------------------------ */
 ['fC0', 'fC1'].forEach((id, i) => {
-  $(id).innerHTML = CLASSES.map(c => '<option value="' + c.id + '">' + c.pt + ' (' + SCHOOLS[c.school].pt + ') — ' + c.desc + '</option>').join('');
+  $(id).innerHTML = CLASSES.map(c => '<option value="' + c.id + '">' + c.pt + '</option>').join('');
   $(id).selectedIndex = i === 0 ? 0 : 1;
 });
 try { const s = JSON.parse(localStorage.getItem('spec_cfg') || 'null'); if (s) for (const k in s) if ($(k)) $(k).value = s[k]; } catch (e) {}
-const FIELDS = ['fMode', 'fC0', 'fC1', 'fSel', 'fFirst', 'fLife', 'fStart', 'fGrow', 'fComp', 'fAbil'];
+const FIELDS = ['fMode', 'fC0', 'fC1', 'fLife'];
 function readCfg() {
   const o = {}; FIELDS.forEach(f => o[f] = $(f).value);
   try { localStorage.setItem('spec_cfg', JSON.stringify(o)); } catch (e) {}
   const mode = o.fMode;
   return {
-    life: +o.fLife || 20, startPower: +o.fStart || 0, baseGrowth: +o.fGrow, compensate: +o.fComp || 0, selection: o.fSel, abilityFree: o.fAbil === '1',
-    classes: [o.fC0, o.fC1], first: o.fFirst === 'rand' ? (Math.random() < .5 ? 0 : 1) : +o.fFirst,
+    life: Math.max(5, Math.min(99, +o.fLife || 20)), startPower: 0, baseGrowth: 1, compensate: 1, selection: 'random', abilityFree: false,
+    classes: [o.fC0, o.fC1], first: Math.random() < .5 ? 0 : 1,
     names: mode === 'ai' ? ['Você', 'IA'] : mode === 'hot' ? ['Jogador 1', 'Jogador 2'] : ['IA 1', 'IA 2'],
     humans: mode === 'ai' ? [true, false] : mode === 'hot' ? [true, true] : [false, false]
   };
@@ -351,6 +332,7 @@ function readCfg() {
 function startGame(c) {
   clearTimeout(timer); closeOv(); busy = false; pending = null; logShown = 0; $('log').innerHTML = ''; lastB = null; lastBanner = 0; for (const k in lastVal) delete lastVal[k]; $('pb0').innerHTML = ''; $('pb1').innerHTML = ''; const fl = $('fxl'); if (fl) fl.innerHTML = '';
   cfg = c; lastCfg = c; G = E.newGame(Object.assign({}, c, { fx: true })); if (c.post) c.post(G);
+  hideAbil(); closeSheet();
   $('bNew').style.display = mode === 'vs' ? '' : 'none'; $('clock').style.display = mode === 'pvp' ? '' : 'none'; clk = null;
   ['mSetup', 'mWin', 'mMsg', 'mClass'].forEach(m => $(m).classList.remove('show')); $('menu').classList.remove('show');
   driver();
@@ -406,7 +388,7 @@ function showPlayed(pi, m, go, auto) {
   closeSheet();
   const ov = CARDUI.el('div'); ov.id = 'ov'; ov.style.top = board.offsetTop + 'px'; ov.style.height = bh + 'px'; ov.style.setProperty('--c', SCHOOLS[k.school].color); ov.style.setProperty('--ovz', (MOB() ? Math.max(.6, Math.min(1.5, (innerWidth - 30) / 238, (innerHeight - 190) / 333)) : Math.max(.6, Math.min(1.5, (bh - 130) / 333))).toFixed(2));
   const t = CARDUI.el('div', 'ovt'); t.innerHTML = '<b>' + P.name + '</b> ' + (k.kind === 'creature' ? 'invoca' : k.kind === 'ability' ? 'usa a habilidade' : 'conjura') + ' <b>' + k.name + '</b>'; ov.appendChild(t);
-  const h = CARDUI.el('div', 'holder'); h.appendChild(CARDUI.buildCard(k)); ov.appendChild(h);
+  const h = CARDUI.el('div', 'holder'); h.appendChild(CARDUI.buildCard(k, dynCtx(k, null, pi))); ov.appendChild(h);
   ov.appendChild(CARDUI.el('div', 'ovs')); ov.lastChild.innerHTML = sub;
   const fire = () => { closeOv(); go(); };
   if (auto) timer = setTimeout(fire, Math.round(speed * 1.8));
@@ -487,10 +469,25 @@ let flashT; function flash(m) { $('hint').textContent = m; clearTimeout(flashT);
 
 /* ------------------------ desenho ------------------------ */
 const MOB = () => innerWidth <= 900;
+function dynCtx(k, c, pi) {
+  if (!G) return null; if (pi == null) pi = c ? c.owner : viewer();
+  const n = p => G.P[p].slots.filter(Boolean).length;
+  return { pow: G.P[pi].pow, opp: G.P[1 - pi].pow, nOwn: n(pi), nAll: n(0) + n(1), inst: !!c, tok: c && k.oa != null ? c.tok : null };
+}
+const abilOf = k => k && k.kind === 'creature' && k.school === 'Beast' ? SPEC.CARDS.find(a => a.kind === 'ability' && a.beast === k.id) : null;
+function hideAbil() { $('abilfloat').classList.remove('show'); }
+function showAbil(k) {
+  const a = abilOf(k), f = $('abilfloat'); if (!a || MOB()) { hideAbil(); return; }
+  f.innerHTML = '<div class="tag">Habilidade</div>'; const h = CARDUI.el('div', 'holder'); h.appendChild(CARDUI.buildCard(a)); f.appendChild(h); CARDUI.fitText(f);
+  const r = $('preview').getBoundingClientRect(), z = Math.max(.55, Math.min(1, parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--pz')) * .8 || .8));
+  f.style.setProperty('--az', z.toFixed(2)); f.style.left = (r.right + 6) / z + 'px'; f.style.top = (r.top + 14) / z + 'px';
+  f.classList.remove('show'); void f.offsetWidth; f.classList.add('show');
+}
 function closeSheet() { $('msheet').classList.remove('show'); }
-function openSheet(k, playId) {
-  const sc = $('sheetcard'); sc.innerHTML = ''; const h = CARDUI.el('div', 'holder'); h.appendChild(CARDUI.buildCard(k)); sc.appendChild(h);
-  $('msheet').style.setProperty('--sz', Math.max(.6, Math.min(1.7, (innerWidth - 36) / 238, (innerHeight - 150) / 333)).toFixed(2)); $('msheet').classList.add('show'); CARDUI.fitText(sc);
+function openSheet(k, playId, c) {
+  const sc = $('sheetcard'); sc.innerHTML = ''; const h = CARDUI.el('div', 'holder'); h.appendChild(CARDUI.buildCard(k, dynCtx(k, c))); sc.appendChild(h);
+  const ab = abilOf(k); if (ab) { const h2 = CARDUI.el('div', 'holder'); h2.appendChild(CARDUI.buildCard(ab)); sc.appendChild(h2); }
+  $('msheet').style.setProperty('--sz', Math.max(.6, Math.min(1.7, (innerWidth - 36 - (ab ? 8 : 0)) / (238 * (ab ? 2 : 1)), (innerHeight - 150) / 333)).toFixed(2)); $('msheet').classList.add('show'); CARDUI.fitText(sc);
   const pb = $('sheetPlay'), vp = viewer(); pb.style.display = playId ? '' : 'none'; let why = '';
   if (playId) { const ok = isMyAction() && G.turn === vp && E.canPlay(G, vp, playId); pb.disabled = !ok; if (!ok) why = isMyAction() ? 'Sem poder, ação ou alvo para jogar esta carta agora.' : 'Aguarde a sua vez.'; pb.onclick = () => { closeSheet(); onHand(playId); }; }
   $('sheetwhy').textContent = why;
@@ -499,10 +496,10 @@ $('sheetClose').onclick = closeSheet; $('msheet').onclick = e => { if (e.target 
 function previewCard(k, c) {
   if (MOB()) return;
   const pv = $('preview'); pv.innerHTML = '';
-  const holder = CARDUI.el('div', 'holder swap'); holder.appendChild(CARDUI.buildCard(k)); pv.appendChild(holder); pv.style.setProperty('--c', SCHOOLS[k.school].color);
-  CARDUI.fitText(pv);
+  const holder = CARDUI.el('div', 'holder swap'); holder.appendChild(CARDUI.buildCard(k, dynCtx(k, c))); pv.appendChild(holder); pv.style.setProperty('--c', SCHOOLS[k.school].color);
+  CARDUI.fitText(pv); showAbil(k);
 }
-function bindHover(elm, k, c) { elm.onmouseenter = () => previewCard(k, c); elm.onclick = elm.onclick || (() => { if (MOB()) { if (!pending) openSheet(k, null); } else previewCard(k, c); }); }
+function bindHover(elm, k, c) { elm.onmouseenter = () => previewCard(k, c); elm.onclick = elm.onclick || (() => { if (MOB()) { if (!pending) openSheet(k, null, c); } else previewCard(k, c); }); }
 
 const lastVal = {}; function pop(el, key, val) { if (key in lastVal && lastVal[key] !== val) el.classList.add('pop'); lastVal[key] = val; }
 function pbar(pi) {
@@ -693,7 +690,7 @@ function pickClass(o) {
   $('clsRoom').style.display = o.room ? '' : 'none'; $('clsBack').textContent = 'Voltar'; $('clsBack').disabled = false;
   const g = $('clsGrid'); g.innerHTML = '';
   CLASSES.forEach(c => { const b = CARDUI.el('div', 'clsb'); b.style.setProperty('--c', SCHOOLS[c.school].color); b.dataset.id = c.id;
-    b.innerHTML = '<b>' + c.pt + '</b><small>' + SCHOOLS[c.school].pt + ' — ' + c.desc + '</small>';
+    b.innerHTML = '<b>' + c.pt + '</b>';
     b.onclick = () => { if ($('clsOk').dataset.lock) return; clsSel = c.id; g.querySelectorAll('.clsb').forEach(x => x.classList.toggle('sel', x === b)); $('clsOk').disabled = false; }; g.appendChild(b); });
   const last = (() => { try { return localStorage.getItem(o.room ? 'spec_pcls' : 'spec_ccls'); } catch (e) { return null; } })();
   const lb = last && g.querySelector('[data-id="' + last + '"]'); if (lb) lb.click();
@@ -718,7 +715,7 @@ function campNew(cls) {
 }
 function campIntro() {
   const r = camp.round, en = clsById(camp.enemies[r - 1]), me = clsById(camp.cls);
-  msgBox('Round ' + r + ' de ' + CAMP_ROUNDS, 'Você (<b>' + me.pt + '</b>) enfrenta <b>' + en.pt + '</b> <span style="color:var(--dim)">(' + SCHOOLS[en.school].pt + ')</span>.<br><small style="color:var(--dim)">' + en.desc + '</small><br><small style="color:var(--dim)">CPU: ' + ['iniciante', 'iniciante', 'normal', 'normal', 'esperta', 'esperta', 'mestre', 'mestre'][r - 1] + '</small>',
+  msgBox('Round ' + r + ' de ' + CAMP_ROUNDS, 'Você (<b>' + me.pt + '</b>) enfrenta <b>' + en.pt + '</b>.<br><small style="color:var(--dim)">CPU: ' + ['iniciante', 'iniciante', 'normal', 'normal', 'esperta', 'esperta', 'mestre', 'mestre'][r - 1] + '</small>',
     [{ t: 'Lutar!', primary: true, fn: campFight }, { t: 'Desistir', fn: showMenu }], r);
 }
 function campFight() {

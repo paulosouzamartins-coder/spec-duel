@@ -19,7 +19,7 @@
 .art.missing .ph { display: block; z-index: 1; }
 .frame { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .frame .num { fill: #fff; font-family: var(--serif); font-weight: 700; paint-order: stroke; stroke: rgba(0,0,0,.85); stroke-width: 7px; stroke-linejoin: round; }
-.frame .num.big { stroke-width: 6px; }
+.frame .num.big { stroke-width: 9px; }
 .frame .adjm { display: none; }
 .showadj .frame .adjm { display: inline; }
 .name { position: absolute; left: 13mm; right: 11.5mm; top: 1mm; height: 5mm; display: flex; align-items: center; justify-content: center;
@@ -27,7 +27,9 @@
 .tpanel { position: absolute; left: 11mm; top: 55.4mm; width: 41mm; height: 28.4mm; display: flex; flex-direction: column; overflow: hidden; }
 .typel { flex: none; text-align: center; font: 700 6.2pt/1 var(--sans); color: #fff; padding-bottom: .9mm; border-bottom: .2mm solid rgba(255,255,255,.28); margin-bottom: .9mm; white-space: nowrap; overflow: hidden; letter-spacing: .2pt; }
 .textbox { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: center; font: 400 6.9pt/1.2 var(--sans); color: #f2f2f4; }
-.textbox p { margin: 0 0 .8mm; }
+.textbox p { margin: 0 0 .8mm; text-align: justify; text-align-last: center; hyphens: auto; }
+.textbox p.fm { font-style: italic; opacity: .82; font-size: .92em; }
+.dv { color: #6fe07c; font-weight: 700; }
 .textbox p:last-child { margin-bottom: 0; }
 .textbox p.act b { font-weight: 700; margin-right: .5mm; }
 .orb { display: inline-block; width: 1.9mm; height: 1.9mm; border-radius: 50%; vertical-align: -.25mm; margin-right: .2mm;

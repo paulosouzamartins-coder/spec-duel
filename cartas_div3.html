@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Spectromancer ÷3 - Cartas para impressão</title>
+<title>Spectromancer - Cartas para impressão</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="cartas.css">
 <style>
@@ -16,6 +16,7 @@
   .hint, .adjlist { max-width: 900px; margin: 14px auto 0; padding: 0 16px; color: #ccc; font: 13px/1.5 system-ui, sans-serif; }
   .hint code { background: #20232a; padding: 1px 5px; border-radius: 4px; }
   .adjlist { background: #2a2d33; border-radius: 8px; padding: 12px 16px; margin-bottom: 24px; }
+  .adjlist:empty { display: none; }
   .adjlist h3 { margin: 0 0 8px; font-size: 15px; color: #fff; }
   .adjlist table { border-collapse: collapse; width: 100%; }
   .adjlist td { padding: 3px 8px; border-top: 1px solid #3a3e46; vertical-align: top; }
@@ -37,14 +38,11 @@
   <button class="primary" onclick="window.print()">Imprimir / Salvar em PDF</button>
   <label>Escola: <select id="school"></select></label>
   <label><input type="checkbox" id="dups"> repetidas (Espírito: Justiça Divina e Anjo)</label>
-  <label><input type="checkbox" id="onlyadj"> só cartas ajustadas ★</label>
-  <label><input type="checkbox" id="marks" checked> marcar ★ nas ajustadas</label>
+  <label hidden><input type="checkbox" id="onlyadj"></label><label hidden><input type="checkbox" id="marks"></label>
   <label><input type="checkbox" id="guides" checked> linhas de corte</label>
   <span class="info" id="info"></span>
 </div>
 <div class="hint">
-  Valores <b>÷3</b> (vida inicial do jogador: 20). Poderes, custos e crescimento <b>não</b> foram divididos.
-  Cartas marcadas com ★ tiveram a regra ajustada à mão (lista no fim da página).
   Imagens: coloque em <code>imagens/</code> com o nome da carta (ex.: <code>GoblinBerserker.png</code>, <code>.jpg</code> ou <code>.jpeg</code>; <code>GoblinBerserkerBig.jpg</code> também funciona).
   Na impressão: A4, margens "Nenhuma", escala 100%, "Gráficos de segundo plano" ligado.
 </div>
@@ -78,10 +76,6 @@ function render() {
 selSchool.onchange = chkDups.onchange = chkAdj.onchange = chkMarks.onchange = chkGuides.onchange = render;
 window.addEventListener('beforeprint', () => CARDUI.fitText());
 
-// lista de ajustes
-const adj = CARDS.filter(c => c.adj && !isDup(c));
-document.getElementById('adjlist').innerHTML = '<h3>Cartas ajustadas ★ (' + adj.length + ')</h3><table>' +
-  adj.map(c => '<tr><td>' + c.name + '</td><td>' + c.adj + '</td></tr>').join('') + '</table>';
 render();
 </script>
 </body>

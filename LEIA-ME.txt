@@ -29,11 +29,10 @@ Obs.: cartas.html (escala original, 1ª versão) continua em inglês.
 No simulador, no fim do turno cada criatura ataca uma de cada vez (da esquerda para a direita): ela avança, o golpe acerta, o alvo treme e mostra o dano flutuante. A velocidade segue o seletor "Velocidade".
 
 MENU INICIAL (simulador.html)
-- Campanha: 8 rounds contra classes sorteadas (sem repetir, nunca a sua). Inimigos com vida e poder normais; so a CPU fica mais inteligente a cada round.
-- VS CPU: o simulador completo de antes, com todas as opcoes.
-- PVP Online: P2P via PeerJS (precisa de internet para o servidor publico de salas). Os dois digitam o mesmo numero de sala. Vida 20, 60 s por acao, classe escolhida antes.
+- Campanha: 8 rounds contra classes sorteadas, com CPU cada vez mais inteligente.
+- VS CPU: partida livre (escolha de modo, classes e vida inicial).
+- PVP Online: P2P via PeerJS (precisa de internet). Os dois digitam o mesmo numero de sala; 60 s por acao.
+Em todos os modos: cartas aleatorias (4 por escola), quem comeca e sorteado, vida 20 (editavel so no VS CPU).
 
-CELULAR / TELA ESTREITA (largura <= 900 px)
-- O layout muda para uma coluna: barra do oponente + poderes, tabuleiro, suas barras/botoes e a mao embaixo.
-- Toque numa carta da mao ou numa criatura para ver a carta grande; na mao ha o botao "Jogar".
-- Carta jogada pela IA aparece em tela cheia com OK. Use o celular em pe (retrato).
+CELULAR: largura <= 900 px usa layout de uma coluna; toque numa carta para ver a carta grande (botao Jogar).
+BESTAS: ao passar o mouse numa criatura de Bestas aparece tambem a carta de habilidade dela.

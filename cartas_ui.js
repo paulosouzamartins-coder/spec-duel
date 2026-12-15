@@ -98,10 +98,6 @@ function frameSVG(k, color) {
   s += '<path d="M578,22 L626,70 L578,118 L530,70Z" fill="#1a1920" stroke="url(#' + u + 'rim)" stroke-width="4.5"/>';
   s += '<path d="M578,34 L614,70 L578,106 L542,70Z" fill="' + dark + '" fill-opacity=".55" stroke="' + light + '" stroke-opacity=".8" stroke-width="2"/>';
   s += gl(kindG, 578, 70, 1.9, light, 1);
-  // medalhoes (escola / ajuste)
-  s += '<circle cx="588" cy="178" r="34" fill="url(#' + u + 'or)" stroke="url(#' + u + 'rim)" stroke-width="5"/><circle cx="588" cy="178" r="29" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="1.5"/>';
-  s += gl(sg, 588, 178, 2, '#fff', .96);
-  s += '<g class="adjm"><circle cx="588" cy="258" r="30" fill="#1b1a21" stroke="#e1c15a" stroke-width="4"/><text x="588" y="272" text-anchor="middle" font-size="40" fill="#f1d36b">★</text></g>';
   // painel de texto translucido
   const pn = 'M70,563 Q70,548 85,548 H262 Q276,548 284,540 Q315,526 346,540 Q354,548 368,548 H545 Q560,548 560,563 H590 V836 Q590,850 575,850 H85 Q70,850 70,836Z';
   const pn2 = 'M70,563 Q70,548 85,548 H262 Q276,548 284,540 Q315,526 346,540 Q354,548 368,548 H575 Q590,548 590,563 V836 Q590,850 575,850 H85 Q70,850 70,836Z';
@@ -112,11 +108,11 @@ function frameSVG(k, color) {
   if (isC) {
     // ataque (espada) a esquerda, vida (gota) a direita
     s += '<circle cx="62" cy="802" r="43" fill="url(#' + u + 'at)" stroke="url(#' + u + 'rim)" stroke-width="6"/><ellipse cx="50" cy="778" rx="22" ry="9" fill="#fff" opacity=".22"/>';
-    s += gl(KIND.creature, 62, 776, 1.5, '#fff', 1);
-    s += '<text class="num big" x="62" y="828" text-anchor="middle" font-size="36">' + esc(k.atk) + '</text>';
+    s += gl(KIND.creature, 62, 802, 3.5, '#fff', .55);
+    s += '<text class="num big" x="62" y="822" text-anchor="middle" font-size="58">' + esc(k.atk) + '</text>';
     s += '<circle cx="568" cy="802" r="43" fill="url(#' + u + 'lf)" stroke="url(#' + u + 'rim)" stroke-width="6"/><ellipse cx="556" cy="778" rx="22" ry="9" fill="#fff" opacity=".18"/>';
-    s += gl(GLYPH.Water, 568, 776, 1.5, '#ff3b3b', 1);
-    s += '<text class="num big" x="568" y="828" text-anchor="middle" font-size="36">' + esc(k.life) + '</text>';
+    s += gl(GLYPH.Water, 568, 802, 3.1, '#ff3b3b', .6);
+    s += '<text class="num big" x="568" y="822" text-anchor="middle" font-size="58">' + esc(k.life) + '</text>';
   }
   return s + '</svg>';
 }
@@ -137,8 +133,8 @@ function loadArt(artEl, key, onFound) {
   artEl.appendChild(img);
 }
 
-function buildCard(k, opts) {
-  opts = opts || {};
+function rich(p, str) { str.split('§').forEach((t, i) => { if (!t) return; if (i % 2) p.appendChild(el('span', 'dv', t)); else p.appendChild(document.createTextNode(t)); }); }
+function buildCard(k, ctx) {
   const color = (SCHOOLS[k.school] || {}).color || '#555';
   const card = el('div', 'card' + (k.kind === 'creature' ? ' kcr' : ' ksp'));
   card.style.setProperty('--c', color); card.style.setProperty('--cl', mix(color, 255, .55)); card.style.setProperty('--cd', mix(color, 0, .6));
@@ -148,11 +144,12 @@ function buildCard(k, opts) {
   const tp = el('div', 'tpanel');
   tp.appendChild(el('div', 'typel', k.type + (k.lc ? ' · paga ' + k.lc + ' vida' : '')));
   const tb = el('div', 'textbox');
-  fill(k).split('\n').forEach(par => {
+  fill(k, ctx).split('\n').forEach(par => {
     if (!par) return;
     const p = el('p'); const m = par.match(/^Habilidade ativada \(custo (\d+)\):\s*(.*)$/);
-    if (m) { p.className = 'act'; p.appendChild(el('b', null, m[1])); p.appendChild(el('i', 'orb')); p.appendChild(document.createTextNode(': ' + m[2])); }
-    else p.textContent = par;
+    if (m) { p.className = 'act'; p.appendChild(el('b', null, m[1])); p.appendChild(el('i', 'orb')); p.appendChild(document.createTextNode(': ')); rich(p, m[2]); }
+    else if (par[0] === '~') { p.className = 'fm'; rich(p, par.slice(1)); }
+    else rich(p, par);
     tb.appendChild(p);
   });
   tp.appendChild(tb); card.appendChild(tp);
