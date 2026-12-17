@@ -30,7 +30,7 @@ MerfolkOverlord:['Senhor dos Tritões',"Senhor dos Tritões permite que as criat
 WaterElemental:['Elemental de Água',"O ataque é igual a ⌈poder de Água ÷ 3⌉.\nQuando Elemental de Água é invocado, cura {h} de vida do dono. Elemental de Água aumenta em 1 o crescimento do poder de Água do dono."],
 MindMaster:['Mestre da Mente',"Mestre da Mente aumenta em 1 o crescimento de cada poder do dono."],
 AstralGuard:['Guarda Astral',"Guarda Astral diminui em 1 o crescimento de cada poder do oponente."],
-FaerieApprentice:['Aprendiz de Fada',"O dano causado pelos feitiços do dono aumenta em 1 (uma vez por feitiço)."],
+FaerieApprentice:['Aprendiz de Fada',"O dano causado pelos feitiços do dono aumenta em 1."],
 Griffin:['Grifo',"Quando Grifo é invocado, se o poder de Ar do dono for 5 ou mais, causa {d} de dano ao oponente."],
 CalltoThunder:['Chamado do Trovão',"Chamado do Trovão causa {d} de dano a uma criatura-alvo do oponente e {d} de dano ao oponente."],
 FaerieSage:['Sábio das Fadas',"Quando Sábio das Fadas é invocado, cura a vida do dono em ⌈poder de Terra do dono ÷ 3⌉, mas não mais que {m}."],

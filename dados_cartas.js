@@ -56,7 +56,7 @@ cr('Water','MindMaster','Mind Master',11,2,8,{},"Mind Master increases the growt
 cr('Water','AstralGuard','Astral Guard',12,1,6,{},"Astral Guard decreases the growth of each of the opponent's powers by 1.");
 
 /* ============================ AIR ============================ */
-cr('Air','FaerieApprentice','Faerie Apprentice',1,1,4,{},"Once per turn, the first damage dealt by its owner's spells is increased by 1.",{adj:'+1 em todos os feitiços seria 3x mais forte; agora só uma vez por turno.'});
+cr('Air','FaerieApprentice','Faerie Apprentice',1,1,4,{},"Once per turn, the first damage dealt by its owner's spells is increased by 1.",{adj:'+1 em todo dano de feitiço do dono (um feitiço = um efeito, mesmo em área).'});
 cr('Air','Griffin','Griffin',2,1,5,{d:2},"When Griffin is summoned, if its owner's Air power is 5 or more, it deals {d} damage to the opponent.");
 sp('Air','CalltoThunder','Call to Thunder',3,{d:2},"Call to Thunder deals {d} damage to target opponent's creature and {d} damage to the opponent.",{tg:'enemy'});
 cr('Air','FaerieSage','Faerie Sage',4,1,6,{m:3},"When Faerie Sage is summoned it heals an amount of life to its owner equal to ⌈its owner's Earth power ÷ 3⌉, but not more than {m}.",{adj:'Cura = poder de Terra ÷ 3 (máx. 3).'});
@@ -72,7 +72,7 @@ cr('Air','Titan','Titan',12,3,13,{d:5},"When Titan is summoned it deals {d} dama
 /* ============================ EARTH ============================ */
 cr('Earth','ElvenHealer','Elven Healer',1,1,4,{h:1},"At the beginning of its owner's turn, Elven Healer heals {h} life to its owner.");
 sp('Earth','NaturesRitual','Nature\'s Ritual',2,{h:3},"Nature's Ritual heals {h} life to target caster's creature and to its caster.",{tg:'own'});
-cr('Earth','ForestSprite','Forest Sprite',3,1,7,{},"Forest Sprite's attack damages the opponent and each of the opponent's creatures.",{sweep:1});
+cr('Earth','ForestSprite','Forest Sprite',3,1,6,{},"Forest Sprite's attack damages the opponent and each of the opponent's creatures.",{sweep:1});
 sp('Earth','Rejuvenation','Rejuvenation',4,{},"Rejuvenation heals an amount of life to its caster equal to ⌈twice its caster's Earth power ÷ 3⌉.",{adj:'Cura = 2 × poder ÷ 3.'});
 cr('Earth','ElfHermit','Elf Hermit',5,1,4,{},"Elf Hermit increases the growth of its owner's Earth power by 2.");
 sp('Earth','NaturesFury','Nature\'s Fury',6,{},"Nature's Fury deals an amount of damage to the opponent equal to the total attack of its caster's two creatures with the highest attack.");
@@ -336,7 +336,7 @@ MerfolkOverlord:['Senhor dos Tritões',"Senhor dos Tritões permite que as criat
 WaterElemental:['Elemental de Água',"O ataque é igual a ⌈poder de Água ÷ 3⌉.\nQuando Elemental de Água é invocado, cura {h} de vida do dono. Elemental de Água aumenta em 1 o crescimento do poder de Água do dono."],
 MindMaster:['Mestre da Mente',"Mestre da Mente aumenta em 1 o crescimento de cada poder do dono."],
 AstralGuard:['Guarda Astral',"Guarda Astral diminui em 1 o crescimento de cada poder do oponente."],
-FaerieApprentice:['Aprendiz de Fada',"O dano causado pelos feitiços do dono aumenta em 1 (uma vez por feitiço)."],
+FaerieApprentice:['Aprendiz de Fada',"O dano causado pelos feitiços do dono aumenta em 1."],
 Griffin:['Grifo',"Quando Grifo é invocado, se o poder de Ar do dono for 5 ou mais, causa {d} de dano ao oponente."],
 CalltoThunder:['Chamado do Trovão',"Chamado do Trovão causa {d} de dano a uma criatura-alvo do oponente e {d} de dano ao oponente."],
 FaerieSage:['Sábio das Fadas',"Quando Sábio das Fadas é invocado, cura a vida do dono em ⌈poder de Terra do dono ÷ 3⌉, mas não mais que {m}."],

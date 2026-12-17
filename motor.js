@@ -110,7 +110,7 @@ function checkWin(G) {
 }
 function sd(G, pi, amt) { // amplificadores de dano de feitiço
   if (amt <= 0) return amt; const P = G.P[pi]; let a = amt;
-  if (!P.appr && has(G, pi, 'FaerieApprentice')) { a += 1; P.appr = true; }
+  if (has(G, pi, 'FaerieApprentice')) a += 1;   // 1 feitiço = 1 efeito: todo dano dele recebe +1
   if (has(G, pi, 'Dragon')) a += Math.max(1, Math.floor(a / 2));
   return a;
 }
@@ -223,7 +223,7 @@ B.FlameWave = { cast(G, pi) { eachE(G, pi, e => spC(G, pi, e, K2('FlameWave').d)
 B.Bargul = { summon(G, c) { eachAll(G, e => { if (e !== c) abC(G, c, e, K(c).p.d); }); } };
 B.Inferno = { cast(G, pi, t) { const p = K2('Inferno'); spC(G, pi, t, p.d); eachE(G, pi, e => { if (e !== t) spC(G, pi, e, p.e); }); } };
 B.FireElemental = { summon(G, c) { const d = K(c).p.d; abP(G, c, d); eachE(G, c.owner, e => abC(G, c, e, d)); } };
-B.Armageddon = { cast(G, pi) { const a = K2('Armageddon').d + Math.ceil(G.P[pi].pow.Fire / 3); spP(G, pi, a); eachAll(G, e => spC(G, pi, e, a)); } };
+B.Armageddon = { cast(G, pi) { const a = K2('Armageddon').d + Math.ceil(pw(G, pi, 'Fire') / 3); spP(G, pi, a); eachAll(G, e => spC(G, pi, e, a)); } };
 // WATER
 B.Meditation = { cast(G, pi) { const p = G.P[pi].pow; p.Fire++; p.Air++; p.Earth++; } };
 B.SeaSprite = { ts(G, c) { hitP(G, c.owner, K(c).p.d, { kind: 'passive', owner: c.owner, cr: c }); } };
@@ -231,11 +231,11 @@ B.MerfolkApostate = { summon(G, c) { G.P[c.owner].pow.Fire += 2; } };
 B.AcidicRain = { cast(G, pi) { eachAll(G, e => spC(G, pi, e, K2('AcidicRain').d)); drain(G, 1 - pi, 1); } };
 B.WaterElemental = { summon(G, c) { healP(G, c.owner, K(c).p.h); } };
 // AIR
-B.Griffin = { summon(G, c) { if (G.P[c.owner].pow.Air >= 5) abP(G, c, K(c).p.d); } };
+B.Griffin = { summon(G, c) { if (pw(G, c.owner, 'Air') >= 5) abP(G, c, K(c).p.d); } };
 B.CalltoThunder = { cast(G, pi, t) { const d = K2('CalltoThunder').d; spC(G, pi, t, d); spP(G, pi, d); } };
-B.FaerieSage = { summon(G, c) { healP(G, c.owner, Math.min(K(c).p.m, Math.ceil(G.P[c.owner].pow.Earth / 3))); } };
+B.FaerieSage = { summon(G, c) { healP(G, c.owner, Math.min(K(c).p.m, Math.ceil(pw(G, c.owner, 'Earth') / 3))); } };
 B.WallofLightning = { ts(G, c) { abP(G, c, K(c).p.d); } };
-B.LightningBolt = { cast(G, pi) { spP(G, pi, K2('LightningBolt').d + Math.ceil(G.P[pi].pow.Air / 3)); } };
+B.LightningBolt = { cast(G, pi) { spP(G, pi, K2('LightningBolt').d + Math.ceil(pw(G, pi, 'Air') / 3)); } };
 B.ChainLightning = { cast(G, pi) { const d = K2('ChainLightning').d; spP(G, pi, d); eachE(G, pi, e => spC(G, pi, e, d)); } };
 B.Tornado = { cast(G, pi, t) { destroy(G, t); } };
 B.AirElemental = { summon(G, c) { abP(G, c, K(c).p.d); } };
@@ -243,7 +243,7 @@ B.Titan = { summon(G, c) { const o = opposing(G, c); if (o) abC(G, c, o, K(c).p.
 // EARTH
 B.ElvenHealer = { ts(G, c) { healP(G, c.owner, K(c).p.h); } };
 B.NaturesRitual = { cast(G, pi, t) { const h = K2('NaturesRitual').h; healC(G, t, h); healP(G, pi, h); } };
-B.Rejuvenation = { cast(G, pi) { healP(G, pi, Math.ceil(2 * G.P[pi].pow.Earth / 3)); } };
+B.Rejuvenation = { cast(G, pi) { healP(G, pi, Math.ceil(2 * pw(G, pi, 'Earth') / 3)); } };
 B.NaturesFury = { cast(G, pi) { const a = cs(G, pi).map(c => getAtk(G, c)).sort((x, y) => y - x); spP(G, pi, (a[0] || 0) + (a[1] || 0)); } };
 B.GiantSpider = { summon(G, c) { putTokens(G, c.owner, 'ForestSpider', [c.slot - 1, c.slot + 1]); } };
 B.Troll = { ts(G, c) { healC(G, c, K(c).p.h); } };
@@ -257,7 +257,7 @@ B.Banshee = { summon(G, c) { const o = opposing(G, c); if (o) abC(G, c, o, Math.
 B.BloodRitual = { cast(G, pi, t) { const x = Math.min(t.hp, K2('BloodRitual').m); destroy(G, t); eachE(G, pi, e => spC(G, pi, e, x)); } };
 B.DrainSouls = { cast(G, pi) { const all = allCs(G); const n = all.length; all.forEach(c => { c.hp = 0; kill(G, c, {}); });
   healP(G, pi, Math.ceil(2 * n / 3)); const P = G.P[pi]; const i = P.hand.indexOf('DrainSouls'); if (i >= 0) P.hand[i] = 'RageofSouls'; } };
-B.RageofSouls = { cast(G, pi) { const d = K2('RageofSouls').d + Math.ceil(G.P[pi].pow.Death / 3); let n = 0;
+B.RageofSouls = { cast(G, pi) { const d = K2('RageofSouls').d + Math.ceil(pw(G, pi, 'Death') / 3); let n = 0;
   eachE(G, pi, e => { spC(G, pi, e, d); if (e.dead) n++; }); healP(G, pi, Math.ceil(2 * n / 3)); } };
 B.MasterLich = { summon(G, c) { eachE(G, c.owner, e => abC(G, c, e, K(c).p.d)); } };
 // HOLY
@@ -304,7 +304,7 @@ B.Ergodemon = { death(G, c) { drain(G, 1 - c.owner, 1); } };
 B.DemonQuartermaster = { death(G, c, i, slot) { summon(G, c.owner, 'EnragedQuartermaster', slot, { noHook: 1, noReact: 1 }); } };
 B.HellFire = { cast(G, pi) { let n = 0; eachE(G, pi, e => { spC(G, pi, e, K2('HellFire').d); if (e.dead) n++; }); G.P[pi].pow.Fire += n; } };
 B.Threeheadeddemon = { death(G, c, i, slot) { summon(G, c.owner, 'DemonApostate', slot, { noHook: 1, noReact: 1 }); } };
-B.GreaterDemon = { summon(G, c) { const a = Math.min(K(c).p.m, Math.ceil(G.P[c.owner].pow.Fire / 3)); abP(G, c, a); eachE(G, c.owner, e => abC(G, c, e, a)); } };
+B.GreaterDemon = { summon(G, c) { const a = Math.min(K(c).p.m, Math.ceil(pw(G, c.owner, 'Fire') / 3)); abP(G, c, a); eachE(G, c.owner, e => abC(G, c, e, a)); } };
 B.DemonApostate = { ts(G, c) { const h = K(c).p.h; healP(G, c.owner, h); eachO(G, c.owner, e => healC(G, e, h)); } };
 // SORCERY
 B.HealingSpray = { cast(G, pi, t) { const p = K2('HealingSpray'); const ns = neigh(G, t); healC(G, t, p.h); ns.forEach(n => healC(G, n, p.e)); } };
@@ -321,6 +321,7 @@ B.MagicHamster = { summon(G, c) { neigh(G, c).forEach(n => healC(G, n, K(c).p.h)
 B.Scorpion = { summon(G, c) { const o = opposing(G, c); if (o) o.skip = true; } };
 B.Basilisk = { te(G, c) { eachE(G, c.owner, e => { if (e.hp <= 2) abC(G, c, e, 1); }); } };
 B.AncientDragon = { summon(G, c) { const P = G.P[c.owner]; for (const k in P.pow) P.pow[k] += 1; } };
+const pw = (G, pi, key) => (G.pre && G.pre.pi === pi) ? G.pre.pow[key] : G.P[pi].pow[key];   // poder no instante da conjuração
 const beastOf = (G, pi, k, src) => { if (src == null) src = G.abSrc; return cs(G, pi).find(x => x.id === k.beast && (src == null || x.uid === src)); };
 B.NaturalHealing = { cast(G, pi, t, k) { const b = beastOf(G, pi, k); eachO(G, pi, e => healC(G, e, k.p.h)); } };
 B.Poison = { cast(G, pi, t, k) { abC(G, beastOf(G, pi, k), t, k.p.d); } };
@@ -492,13 +493,14 @@ function canPlay(G, pi, id, src) {
 function play(G, pi, id, t, src) {
   if (!canPlay(G, pi, id, src)) return false;
   G.abSrc = src == null ? null : src;
-  try { return play2(G, pi, id, t); } finally { G.abSrc = null; }
+  try { return play2(G, pi, id, t); } finally { G.abSrc = null; G.pre = null; }
 }
 function play2(G, pi, id, t) {
   const k = BY_ID[id], P = G.P[pi];
   if (k.kind !== 'creature' && k.kind !== 'ability' || k.kind === 'ability' || k.kind === 'creature') {/* validação de alvo abaixo */}
   const valid = targetsFor(G, pi, id);
   if (valid[0] !== null && !valid.some(v => t && v.p === t.p && v.s === t.s)) return false;
+  G.pre = { pi, pow: Object.assign({}, P.pow) };
   P.pow[k.power] -= costOf(G, pi, id); if (k.lc) P.hp -= k.lc;
   const free = k.kind === 'ability' && G.cfg.abilityFree;
   if (!free) { if (k.kind !== 'creature' && P.xs > 0) P.xs--; else if (P.left > 0) P.left--; else P.xc--; }
@@ -511,7 +513,6 @@ function play2(G, pi, id, t) {
     if (c && extra != null) c.a = extra;
   } else {
     const tgt = t ? (k.tg === 'emptyOwn' ? t.s : G.P[t.p].slots[t.s]) : null;
-    if (k.kind === 'spell') P.appr = false;   // Aprendiz das Fadas: +1 uma vez por feitiço
     const b = B[id]; if (b && b.cast) b.cast(G, pi, tgt, k);
   }
   checkWin(G);

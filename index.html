@@ -476,8 +476,8 @@ const MOB = () => innerWidth <= 900;
 function dynCtx(k, c, pi) {
   if (!G) return null; if (pi == null) pi = c ? c.owner : viewer();
   const n = p => G.P[p].slots.filter(Boolean).length;
-  let pw = G.P[pi].pow;   // o custo é pago antes do efeito: o valor mostrado usa o poder restante
-  if (!c && k.power) { pw = Object.assign({}, pw); pw[k.power] = Math.max(0, (pw[k.power] || 0) - E.costOf(G, pi, k.id)); }
+  let pw = G.P[pi].pow;   // valores X usam o poder no momento da conjuração; só o ataque do Elemental (contínuo) usa o poder restante
+  if (!c && k.power && k.elem) { pw = Object.assign({}, pw); pw[k.power] = Math.max(0, (pw[k.power] || 0) - E.costOf(G, pi, k.id)); }
   return { pow: pw, opp: G.P[1 - pi].pow, nOwn: n(pi), nAll: n(0) + n(1), inst: !!c, tok: c && k.oa != null ? c.tok : null };
 }
 function abilAvail(c) {
