@@ -198,7 +198,11 @@
   #msheet { position:fixed; inset:0; z-index:75; background:rgba(5,6,10,.86); display:none; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:10px; }
   #msheet.show { display:flex; animation:fadein .15s; } #msheet .holder { zoom:var(--sz,1); border-radius:6px; box-shadow:0 0 24px 4px rgba(0,0,0,.8); } #msheet .why { color:#ffd9a0; font-size:13px; text-align:center; min-height:18px; }
   #msheet .row { margin:0; gap:12px; } #msheet button { font-size:16px; padding:9px 26px; }
+  .slot { position:relative; }
+  .abtag { position:absolute; left:50%; top:-7px; transform:translateX(-50%); z-index:6; pointer-events:none; white-space:nowrap; font:700 9px/13px var(--serif); letter-spacing:.08em; text-transform:uppercase; padding:0 8px; border-radius:8px; color:#1d1503; background:linear-gradient(180deg,#f6dc8a,#d9a93a); box-shadow:0 1px 4px rgba(0,0,0,.7); }
+  .slot.abil { cursor:pointer; } .slot.abil .cr { box-shadow:0 0 0 2px #e0b040, 0 0 12px 1px rgba(224,176,64,.6); }
   @media (max-width:900px) {
+    .abtag { font-size:7px; line-height:10px; padding:0 4px; top:-6px; }
     html, body { overflow:hidden; height:100dvh; }
     #app { display:flex; flex-direction:column; gap:4px; padding:4px 5px; overflow:hidden; }
     #main { order:1; flex:none; gap:4px; } #left { order:2; flex:1; min-height:0; gap:0; } #preview, #log { display:none; }
@@ -448,18 +452,18 @@ function viewer() { return mode === 'pvp' ? S : cfg.humans[G.turn] ? G.turn : (c
 function isMyAction() { return !busy && G.winner == null && cfg.humans[G.turn]; }
 
 /* ------------------------ interação ------------------------ */
-function onHand(id) {
+function onHand(id, src) {
   if (!isMyAction()) return; const pi = G.turn;
-  if (pending && pending.id === id) { pending = null; render(); return; }
-  if (!E.canPlay(G, pi, id)) { flash('Não dá para jogar agora: sem poder, sem alvo ou sem ações.'); return; }
+  if (pending && pending.id === id && pending.src === src) { pending = null; render(); return; }
+  if (!E.canPlay(G, pi, id, src)) { flash('Não dá para jogar agora: sem poder, sem alvo ou sem ações.'); return; }
   const tg = E.targetsFor(G, pi, id);
-  if (tg[0] === null) { pending = null; E.play(G, pi, id, null); netSend({ t: 'play', id, tg: null }); driver(); return; }
-  pending = { id, targets: tg }; render();
+  if (tg[0] === null) { pending = null; E.play(G, pi, id, null, src); netSend({ t: 'play', id, tg: null, src }); driver(); return; }
+  pending = { id, targets: tg, src }; render();
 }
 function onSlot(p, s) {
   if (!pending || !isMyAction()) return;
   if (!pending.targets.some(t => t.p === p && t.s === s)) return;
-  const id = pending.id; pending = null; E.play(G, G.turn, id, { p, s }); netSend({ t: 'play', id, tg: { p, s } }); driver();
+  const id = pending.id, src = pending.src; pending = null; E.play(G, G.turn, id, { p, s }, src); netSend({ t: 'play', id, tg: { p, s }, src }); driver();
 }
 function cancel() { pending = null; render(); }
 $('bCancel').onclick = cancel;
@@ -472,7 +476,14 @@ const MOB = () => innerWidth <= 900;
 function dynCtx(k, c, pi) {
   if (!G) return null; if (pi == null) pi = c ? c.owner : viewer();
   const n = p => G.P[p].slots.filter(Boolean).length;
-  return { pow: G.P[pi].pow, opp: G.P[1 - pi].pow, nOwn: n(pi), nAll: n(0) + n(1), inst: !!c, tok: c && k.oa != null ? c.tok : null };
+  let pw = G.P[pi].pow;   // o custo é pago antes do efeito: o valor mostrado usa o poder restante
+  if (!c && k.power) { pw = Object.assign({}, pw); pw[k.power] = Math.max(0, (pw[k.power] || 0) - E.costOf(G, pi, k.id)); }
+  return { pow: pw, opp: G.P[1 - pi].pow, nOwn: n(pi), nAll: n(0) + n(1), inst: !!c, tok: c && k.oa != null ? c.tok : null };
+}
+function abilAvail(c) {
+  if (!G || G.winner != null) return null; const a = abilOf(BY_ID[c.id]); if (!a) return null;
+  if (c.owner !== viewer() || G.turn !== c.owner || !isMyAction()) return null;
+  return E.canPlay(G, c.owner, a.id, c.uid) ? a : null;
 }
 const abilOf = k => k && k.kind === 'creature' && k.school === 'Beast' ? SPEC.CARDS.find(a => a.kind === 'ability' && a.beast === k.id) : null;
 function hideAbil() { $('abilfloat').classList.remove('show'); }
@@ -488,8 +499,8 @@ function openSheet(k, playId, c) {
   const sc = $('sheetcard'); sc.innerHTML = ''; const h = CARDUI.el('div', 'holder'); h.appendChild(CARDUI.buildCard(k, dynCtx(k, c))); sc.appendChild(h);
   const ab = abilOf(k); if (ab) { const h2 = CARDUI.el('div', 'holder'); h2.appendChild(CARDUI.buildCard(ab)); sc.appendChild(h2); }
   $('msheet').style.setProperty('--sz', Math.max(.6, Math.min(1.7, (innerWidth - 36 - (ab ? 8 : 0)) / (238 * (ab ? 2 : 1)), (innerHeight - 150) / 333)).toFixed(2)); $('msheet').classList.add('show'); CARDUI.fitText(sc);
-  const pb = $('sheetPlay'), vp = viewer(); pb.style.display = playId ? '' : 'none'; let why = '';
-  if (playId) { const ok = isMyAction() && G.turn === vp && E.canPlay(G, vp, playId); pb.disabled = !ok; if (!ok) why = isMyAction() ? 'Sem poder, ação ou alvo para jogar esta carta agora.' : 'Aguarde a sua vez.'; pb.onclick = () => { closeSheet(); onHand(playId); }; }
+  const pb = $('sheetPlay'), vp = viewer(); pb.style.display = playId ? '' : 'none'; pb.textContent = playId && BY_ID[playId].kind === 'ability' ? 'Usar habilidade' : 'Jogar'; let why = '';
+  if (playId) { const ok = isMyAction() && G.turn === vp && E.canPlay(G, vp, playId, c && c.uid); pb.disabled = !ok; if (!ok) why = isMyAction() ? 'Sem poder, ação ou alvo para jogar esta carta agora.' : 'Aguarde a sua vez.'; pb.onclick = () => { closeSheet(); onHand(playId, c ? c.uid : undefined); }; }
   $('sheetwhy').textContent = why;
 }
 $('sheetClose').onclick = closeSheet; $('msheet').onclick = e => { if (e.target === $('msheet')) closeSheet(); };
@@ -499,7 +510,7 @@ function previewCard(k, c) {
   const holder = CARDUI.el('div', 'holder swap'); holder.appendChild(CARDUI.buildCard(k, dynCtx(k, c))); pv.appendChild(holder); pv.style.setProperty('--c', SCHOOLS[k.school].color);
   CARDUI.fitText(pv); showAbil(k);
 }
-function bindHover(elm, k, c) { elm.onmouseenter = () => previewCard(k, c); elm.onclick = elm.onclick || (() => { if (MOB()) { if (!pending) openSheet(k, null, c); } else previewCard(k, c); }); }
+function bindHover(elm, k, c) { elm.onmouseenter = () => previewCard(k, c); elm.onclick = elm.onclick || (() => { if (MOB()) { if (!pending) { const a = c && abilAvail(c); openSheet(k, a ? a.id : null, c); } } else previewCard(k, c); }); }
 
 const lastVal = {}; function pop(el, key, val) { if (key in lastVal && lastVal[key] !== val) el.classList.add('pop'); lastVal[key] = val; }
 function pbar(pi) {
@@ -551,6 +562,8 @@ function renderBoard() {
     const sl = CARDUI.el('div', 'slot' + (p !== S ? ' top sep' : '')); const c = G.P[p].slots[s], idx = rowIdx(p, s);
     if (c) {
       const t = tile(c); sl.appendChild(t); now[c.uid] = { idx, el: t };
+      const ab = !pending && abilAvail(c);
+      if (ab) { sl.classList.add('abil'); sl.appendChild(CARDUI.el('div', 'abtag', 'Habilidade')); if (!MOB()) sl.onclick = () => onHand(ab.id, c.uid); }
       if (lastB) { const prev = lastB[c.uid]; if (!prev || prev.idx !== idx) { summonT[c.uid] = t0; born.push([idx, c, !prev]); } }
       const st = summonT[c.uid]; if (st != null) { const el = t0 - st; if (el < 640) { t.classList.add('summon'); t.style.animationDelay = (-el) + 'ms'; } else delete summonT[c.uid]; }
     }
@@ -571,7 +584,7 @@ function renderHand() {
   const mine = isMyAction() && G.turn === vp;
   $('handtitle').textContent = cfg.humans[0] && cfg.humans[1] ? 'Mão de ' + P.name : 'Sua mão';
   const groups = {};
-  P.hand.forEach(id => { const k = BY_ID[id]; (groups[k.power] = groups[k.power] || []).push(k); });
+  P.hand.forEach(id => { const k = BY_ID[id]; if (k.kind === 'ability') return; (groups[k.power] = groups[k.power] || []).push(k); });
   const order = Object.keys(P.pow);
   let units = 0; const cols = CARDUI.el('div', 'hcols'); cols.style.setProperty('--n', order.length);
   order.forEach(pw => {
@@ -797,10 +810,10 @@ setInterval(() => {   // processa jogadas do oponente, uma por vez, depois das a
   const m = PV.inbox.shift(), pi = 1 - S;
   if (G.turn !== pi) { pvpDesync(); return; }
   if (m.t === 'pass') { if (!E.pass(G, pi, true)) { pvpDesync(); return; } runEnd(); return; }
-  const mv = { id: m.id, t: m.tg };
-  if (!E.canPlay(G, pi, mv.id)) { pvpDesync(); return; }
+  const mv = { id: m.id, t: m.tg, src: m.src };
+  if (!E.canPlay(G, pi, mv.id, mv.src)) { pvpDesync(); return; }
   PV.ovWait = true;
-  showPlayed(pi, mv, () => { PV.ovWait = false; if (!E.play(G, pi, mv.id, mv.t)) { pvpDesync(); return; } driver(); }, true);
+  showPlayed(pi, mv, () => { PV.ovWait = false; if (!E.play(G, pi, mv.id, mv.t, mv.src)) { pvpDesync(); return; } driver(); }, true);
 }, 100);
 function pvpEnd() {
   const won = G.winner === S;

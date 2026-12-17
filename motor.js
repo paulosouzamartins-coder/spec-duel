@@ -321,7 +321,7 @@ B.MagicHamster = { summon(G, c) { neigh(G, c).forEach(n => healC(G, n, K(c).p.h)
 B.Scorpion = { summon(G, c) { const o = opposing(G, c); if (o) o.skip = true; } };
 B.Basilisk = { te(G, c) { eachE(G, c.owner, e => { if (e.hp <= 2) abC(G, c, e, 1); }); } };
 B.AncientDragon = { summon(G, c) { const P = G.P[c.owner]; for (const k in P.pow) P.pow[k] += 1; } };
-const beastOf = (G, pi, k) => cs(G, pi).find(x => x.id === k.beast);
+const beastOf = (G, pi, k, src) => { if (src == null) src = G.abSrc; return cs(G, pi).find(x => x.id === k.beast && (src == null || x.uid === src)); };
 B.NaturalHealing = { cast(G, pi, t, k) { const b = beastOf(G, pi, k); eachO(G, pi, e => healC(G, e, k.p.h)); } };
 B.Poison = { cast(G, pi, t, k) { abC(G, beastOf(G, pi, k), t, k.p.d); } };
 B.Enrage = { cast(G, pi, t, k) { const b = beastOf(G, pi, k); b.hp = b.max; b.tok += 2; } };
@@ -477,7 +477,7 @@ function targetsFor(G, pi, id) {
   }
   return out;
 }
-function canPlay(G, pi, id) {
+function canPlay(G, pi, id, src) {
   if (G.winner != null || G.turn !== pi) return false;
   const P = G.P[pi], k = BY_ID[id]; if (!k || !P.hand.includes(id)) return false;
   const isSp = k.kind !== 'creature';
@@ -486,11 +486,15 @@ function canPlay(G, pi, id) {
   if (P.pow[k.power] < costOf(G, pi, id)) return false;
   if (k.lc && P.hp <= k.lc) return false;
   if (k.kind === 'spell' && has(G, pi, 'Reaver')) return false;
-  if (k.kind === 'ability' && !beastOf(G, pi, k)) return false;
+  if (k.kind === 'ability' && !beastOf(G, pi, k, src)) return false;
   return targetsFor(G, pi, id).length > 0;
 }
-function play(G, pi, id, t) {
-  if (!canPlay(G, pi, id)) return false;
+function play(G, pi, id, t, src) {
+  if (!canPlay(G, pi, id, src)) return false;
+  G.abSrc = src == null ? null : src;
+  try { return play2(G, pi, id, t); } finally { G.abSrc = null; }
+}
+function play2(G, pi, id, t) {
   const k = BY_ID[id], P = G.P[pi];
   if (k.kind !== 'creature' && k.kind !== 'ability' || k.kind === 'ability' || k.kind === 'creature') {/* validação de alvo abaixo */}
   const valid = targetsFor(G, pi, id);
@@ -507,6 +511,7 @@ function play(G, pi, id, t) {
     if (c && extra != null) c.a = extra;
   } else {
     const tgt = t ? (k.tg === 'emptyOwn' ? t.s : G.P[t.p].slots[t.s]) : null;
+    if (k.kind === 'spell') P.appr = false;   // Aprendiz das Fadas: +1 uma vez por feitiço
     const b = B[id]; if (b && b.cast) b.cast(G, pi, tgt, k);
   }
   checkWin(G);
