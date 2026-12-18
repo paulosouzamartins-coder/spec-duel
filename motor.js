@@ -530,7 +530,8 @@ function evalState(G, me) {
   if (G.winner === me) return 1e6; if (G.winner === you) return -1e6;
   const A = G.P[me], Bp = G.P[you];
   let s = 2 * (A.hp - Bp.hp);
-  const val = c => 0.5 * c.hp + 2.6 * getAtk(G, c);
+  const HEIR = { Lemure: 'ScrambledLemure', DemonQuartermaster: 'EnragedQuartermaster', Threeheadeddemon: 'DemonApostate' };
+  const val = c => 0.5 * c.hp + 2.6 * getAtk(G, c) + (HEIR[c.id] ? (() => { const h = BY_ID[HEIR[c.id]]; return 0.5 * h.life + 2.6 * (h.a != null ? h.a : (h.atk || 0)); })() : 0);
   cs(G, me).forEach(c => { s += val(c); if (!Bp.slots[c.slot]) s += 1.2 * getAtk(G, c); });
   cs(G, you).forEach(c => { s -= 1.05 * val(c); if (!A.slots[c.slot]) s -= 1.6 * getAtk(G, c); });
   for (const k in A.pow) s += 0.12 * A.pow[k] + 1.5 * growth(G, me, k);

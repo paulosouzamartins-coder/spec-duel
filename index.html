@@ -377,7 +377,11 @@ function readCfg() {
     humans: mode === 'ai' ? [true, false] : mode === 'hot' ? [true, true] : [false, false]
   };
 }
+var bgm = null;
+function musicOn() { try { if (!bgm) { bgm = new Audio('sfx/battleost.mp3'); bgm.loop = true; bgm.volume = 0.4; } if (bgm.paused) { const p = bgm.play(); if (p && p.catch) p.catch(() => {}); } } catch (e) {} }
+function musicOff() { try { if (bgm) { bgm.pause(); bgm.currentTime = 0; } } catch (e) {} }
 function startGame(c) {
+  musicOn();
   clearTimeout(timer); closeOv(); busy = false; pending = null; logShown = 0; $('log').innerHTML = ''; lastB = null; lastBanner = 0; for (const k in lastVal) delete lastVal[k]; $('pb0').innerHTML = ''; $('pb1').innerHTML = ''; const fl = $('fxl'); if (fl) fl.innerHTML = '';
   cfg = c; lastCfg = c; G = E.newGame(Object.assign({}, c, { fx: true })); if (c.post) c.post(G);
   hideAbil(); closeSheet();
@@ -486,6 +490,7 @@ function runEnd() {
   timer = setTimeout(step, Math.round(speed * 0.3));
 }
 function showWinner() {
+  musicOff();
   if (mode === 'camp') return campEnd(); if (mode === 'pvp') return pvpEnd();
   const w = G.P[G.winner], humanWon = cfg.humans[G.winner] && !(cfg.humans[0] && cfg.humans[1]);
   $('winTitle').textContent = (cfg.humans[0] && !cfg.humans[1]) ? (G.winner === 0 ? 'Você venceu!' : 'A IA venceu') : w.name + ' venceu!';
@@ -726,6 +731,7 @@ function msgBox(title, sub, btns, rounds) {
 }
 function hideAll() { ['mSetup', 'mWin', 'mMsg', 'mClass', 'mRules'].forEach(m => $(m).classList.remove('show')); }
 function showMenu() {
+  musicOff();
   clearTimeout(timer); closeOv(); hideAll(); pvpLeave(); busy = false; G = null; clk = null;
   mode = 'vs'; S = 0; $('menu').classList.add('show');
   document.querySelectorAll('#board, #handbody, #pb0, #pb1, #oppow, #log').forEach(e => e.innerHTML = '');
