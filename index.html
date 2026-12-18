@@ -166,17 +166,26 @@
   #menu { position:fixed; inset:0; z-index:60; display:none; align-items:center; justify-content:center; padding:16px; overflow:auto;
     background:radial-gradient(900px 600px at 20% 10%, #232a45 0%, transparent 60%), radial-gradient(800px 600px at 90% 100%, #3a2140 0%, transparent 60%), #0b0d12; }
   #menu.show { display:flex; animation:fadein .3s; }
-  /* fundo da tela de titulo: imagens/wallpaper.png (se existir) */
-  #menu.wp { background:#0b0d12 url(imagens/wallpaper.png) center / cover no-repeat; }
-  @media (min-aspect-ratio: 1/1) {
-    #menu.wp { align-items:flex-end; padding:0 16px max(3vh,14px); }
-    #menu.wp .mbox { max-width:340px; margin-bottom:0; }
+  /* fundo da tela de titulo: imagens/wallpaper.png (desktop) e imagens/wallpapermobile.png (celular) */
+  @media (min-width:901px) and (min-aspect-ratio:1/1) {
     #menu.wp .mlogo, #menu.wp .msub { display:none; }
+    #menu.wp { align-items:flex-end; padding:0 16px max(3vh,14px); background:#0b0d12 url(imagens/wallpaper.png) center / cover no-repeat; }
+    #menu.wp .mbox { max-width:340px; }
     #menu.wp .mopts { display:flex; flex-direction:column; gap:9px; }
     #menu.wp .mopt { flex-direction:row; justify-content:flex-start; gap:14px; padding:11px 18px; background:linear-gradient(180deg, rgba(30,28,40,.82), rgba(14,14,22,.88)); backdrop-filter:blur(3px); }
     #menu.wp .mopt:hover { transform:translateX(5px); }
-    #menu.wp .mopt i { font-size:24px; width:30px; } #menu.wp .mopt b { font-size:19px; } #menu.wp .mopt span { display:none; }
+    #menu.wp .mopt i { font-size:24px; width:30px; } #menu.wp .mopt b { font-size:19px; }
     #menu.wp .mfoot { margin-top:10px; }
+  }
+  @media (max-width:900px), (max-aspect-ratio:1/1) {
+    #menu.wpm .mlogo, #menu.wpm .msub { display:none; }
+    #menu.wpm { align-items:flex-end; padding:0 16px max(3vh,14px); background:#0b0d12 url(imagens/wallpapermobile.png) center / cover no-repeat; }
+    #menu.wpm .mbox { max-width:340px; }
+    #menu.wpm .mopts { display:flex; flex-direction:column; gap:9px; }
+    #menu.wpm .mopt { flex-direction:row; justify-content:flex-start; gap:14px; padding:11px 18px; background:linear-gradient(180deg, rgba(30,28,40,.82), rgba(14,14,22,.88)); backdrop-filter:blur(3px); }
+    #menu.wpm .mopt:hover { transform:translateX(5px); }
+    #menu.wpm .mopt i { font-size:24px; width:30px; } #menu.wpm .mopt b { font-size:19px; }
+    #menu.wpm .mfoot { margin-top:10px; }
   }
   .mbox { width:100%; max-width:980px; text-align:center; }
   .mlogo { font:800 clamp(30px,6vw,58px)/1 var(--serif); letter-spacing:.12em; color:#f1dfa8; text-shadow:0 0 26px rgba(224,176,64,.4), 0 3px 0 #000; }
@@ -311,6 +320,7 @@
     <label>Classe do Jogador 1</label><select id="fC0"></select>
     <label>Classe do Jogador 2</label><select id="fC1"></select>
     <label>Vida inicial</label><input type="number" id="fLife" value="20" min="5" max="99">
+    <label>Formato</label><select id="fBo"><option value="1">Partida única</option><option value="3">BO3 (melhor de 3)</option></select>
   </div>
   <div class="row"><button id="bRulesFromSetup">Ver regras</button><button id="bSetupBack">Menu</button><button class="primary" id="bStart">Começar</button></div>
 </div></div>
@@ -320,10 +330,10 @@
   <div class="mlogo">SPECTROMANCER</div>
   <div class="msub">Escolha como jogar</div>
   <div class="mopts">
-    <button class="mopt" data-m="camp" title="8 rounds contra classes aleatórias, cada vez mais difíceis. Perdeu, acabou."><i>⚔</i><b>Campanha</b><span>8 rounds contra classes aleatórias, cada vez mais difíceis. Perdeu, acabou.</span></button>
-    <button class="mopt" data-m="vs" title="Partida livre contra a IA (ou 2 jogadores na mesma tela), com todas as opções."><i>🤖</i><b>VS CPU</b><span>Partida livre contra a IA (ou 2 jogadores na mesma tela), com todas as opções.</span></button>
-    <button class="mopt" data-m="dex" title="Todas as cartas do jogo, com busca e filtros por classe, custo, ataque e vida."><i>📖</i><b>Cardpedia</b><span>Todas as cartas do jogo, com busca e filtros por classe, custo, ataque e vida.</span></button>
-    <button class="mopt" data-m="pvp" title="Duelo com outra pessoa: os dois digitam o mesmo número de sala. Vida 20, 60 s por ação."><i>🌐</i><b>PVP Online</b><span>Duelo com outra pessoa: os dois digitam o mesmo número de sala. Vida 20, 60 s por ação.</span></button>
+    <button class="mopt" data-m="camp"><i>⚔</i><b>Campanha</b></button>
+    <button class="mopt" data-m="vs"><i>🤖</i><b>VS CPU</b></button>
+    <button class="mopt" data-m="dex"><i>📖</i><b>Cardpedia</b></button>
+    <button class="mopt" data-m="pvp"><i>🌐</i><b>PVP Online</b></button>
   </div>
   <div class="mfoot"><button id="mRulesBtn">Regras e notas</button></div>
 </div></div>
@@ -332,6 +342,7 @@
   <h2 id="clsTitle">Escolha sua classe</h2><p id="clsSub" style="margin:0 0 10px;font-size:13px"></p>
   <div id="clsGrid"></div>
   <div id="clsRoom" style="display:none"><label>Número da sala</label><input id="roomIn" inputmode="numeric" maxlength="8" placeholder="ex.: 4821"></div>
+  <div id="clsBoRow" style="display:none"><label>Formato</label> <select id="pBo"><option value="1">Partida única</option><option value="3">BO3 (melhor de 3)</option></select> <small style="color:var(--dim)">(vale a escolha de quem criou a sala)</small></div>
   <div id="clsStatus"></div>
   <div class="row"><button id="clsBack">Voltar</button><button class="primary" id="clsOk" disabled>Confirmar</button></div>
 </div></div>
@@ -377,14 +388,14 @@ let mode = 'vs', S = 0, camp = null, busy = false, G = null, cfg = null, pending
   $(id).selectedIndex = i === 0 ? 0 : 1;
 });
 try { const s = JSON.parse(localStorage.getItem('spec_cfg') || 'null'); if (s) for (const k in s) if ($(k)) $(k).value = s[k]; } catch (e) {}
-const FIELDS = ['fMode', 'fC0', 'fC1', 'fLife'];
+const FIELDS = ['fMode', 'fC0', 'fC1', 'fLife', 'fBo'];
 function readCfg() {
   const o = {}; FIELDS.forEach(f => o[f] = $(f).value);
   try { localStorage.setItem('spec_cfg', JSON.stringify(o)); } catch (e) {}
   const mode = o.fMode;
   return {
     life: Math.max(5, Math.min(99, +o.fLife || 20)), startPower: 0, baseGrowth: 1, compensate: 1, selection: 'random', abilityFree: false,
-    classes: [o.fC0, o.fC1], first: Math.random() < .5 ? 0 : 1,
+    classes: [o.fC0, o.fC1], first: Math.random() < .5 ? 0 : 1, bo: +o.fBo === 3 ? 3 : 1,
     names: mode === 'ai' ? ['Você', 'IA'] : mode === 'hot' ? ['Jogador 1', 'Jogador 2'] : ['IA 1', 'IA 2'],
     humans: mode === 'ai' ? [true, false] : mode === 'hot' ? [true, true] : [false, false]
   };
@@ -392,8 +403,12 @@ function readCfg() {
 var bgm = null;
 function musicOn() { try { if (!bgm) { bgm = new Audio('sfx/battleost.mp3'); bgm.loop = true; bgm.volume = 0.4; } if (bgm.paused) { const p = bgm.play(); if (p && p.catch) p.catch(() => {}); } } catch (e) {} }
 function musicOff() { try { if (bgm) { bgm.pause(); bgm.currentTime = 0; } } catch (e) {} }
+var SER = null;   // serie BO3: {w:[v0,v1], r:rodada}
+function startSeries(c) { SER = c.bo === 3 ? { w: [0, 0], r: 1 } : null; startGame(c); }
+function serTxt() { return SER ? ' · BO3 rodada ' + SER.r + ' (' + SER.w[0] + '×' + SER.w[1] + ')' : ''; }
+function serRecord() { if (SER && !SER.done) { SER.w[G.winner]++; SER.done = true; } return SER && Math.max(SER.w[0], SER.w[1]) >= 2; }
 function startGame(c) {
-  musicOn();
+  musicOn(); pickBoardBg();
   clearTimeout(timer); closeOv(); busy = false; pending = null; logShown = 0; $('log').innerHTML = ''; lastB = null; lastBanner = 0; for (const k in lastVal) delete lastVal[k]; $('pb0').innerHTML = ''; $('pb1').innerHTML = ''; const fl = $('fxl'); if (fl) fl.innerHTML = '';
   cfg = c; lastCfg = c; G = E.newGame(Object.assign({}, c, { fx: true })); if (c.post) c.post(G);
   hideAbil(); closeSheet();
@@ -401,11 +416,11 @@ function startGame(c) {
   ['mSetup', 'mWin', 'mMsg', 'mClass'].forEach(m => $(m).classList.remove('show')); $('menu').classList.remove('show');
   driver();
 }
-$('bStart').onclick = () => startGame(readCfg());
+$('bStart').onclick = () => startSeries(readCfg());
 $('bNew').onclick = () => { clearTimeout(timer); $('mSetup').classList.add('show'); };
 $('bMenu').onclick = () => { if (G && G.winner == null && mode !== 'vs' && !confirm('Sair da partida e voltar ao menu?')) return; showMenu(); };
 $('bSetup2').onclick = () => { $('mWin').classList.remove('show'); $('mSetup').classList.add('show'); };
-$('bAgain').onclick = () => { const c = Object.assign({}, lastCfg); c.first = Math.random() < .5 ? 0 : 1; startGame(c); };
+$('bAgain').onclick = () => { const c = Object.assign({}, lastCfg); c.first = Math.random() < .5 ? 0 : 1; startSeries(c); };
 $('bClose').onclick = () => $('mWin').classList.remove('show');
 $('bRules').onclick = $('bRulesFromSetup').onclick = () => $('mRules').classList.add('show');
 $('bRulesClose').onclick = () => $('mRules').classList.remove('show');
@@ -504,6 +519,11 @@ function runEnd() {
 function showWinner() {
   musicOff();
   if (mode === 'camp') return campEnd(); if (mode === 'pvp') return pvpEnd();
+  if (SER) {
+    const fin = serRecord(), wn = G.P[G.winner].name, sc = SER.w[0] + ' × ' + SER.w[1];
+    if (!fin) { const nx = Object.assign({}, lastCfg); nx.first = 1 - lastCfg.first; setTimeout(() => msgBox('Rodada ' + SER.r + ': ' + wn + ' venceu', 'Placar: ' + G.P[0].name + ' ' + sc + ' ' + G.P[1].name + '<br>Na próxima rodada começa ' + G.P[nx.first].name + '.', [{ t: 'Próxima rodada', primary: true, fn: () => { SER.r++; SER.done = false; startGame(nx); } }, { t: 'Ver o tabuleiro', fn: () => {} }, { t: 'Menu', fn: showMenu }]), 700); return; }
+    $('winTitle').textContent = wn + ' venceu a série!'; $('winSub').textContent = 'BO3 · ' + G.P[0].name + ' ' + sc + ' ' + G.P[1].name; setTimeout(() => $('mWin').classList.add('show'), 500); return;
+  }
   const w = G.P[G.winner], humanWon = cfg.humans[G.winner] && !(cfg.humans[0] && cfg.humans[1]);
   $('winTitle').textContent = (cfg.humans[0] && !cfg.humans[1]) ? (G.winner === 0 ? 'Você venceu!' : 'A IA venceu') : w.name + ' venceu!';
   $('winSub').textContent = 'Turno ' + G.n + ' · ' + G.P[0].name + ' ' + Math.max(0, G.P[0].hp) + ' × ' + Math.max(0, G.P[1].hp) + ' ' + G.P[1].name;
@@ -675,9 +695,9 @@ function renderHand() {
   cols.dataset.units = units; body.appendChild(cols);
   $('bPass').disabled = !mine; $('bCancel').style.display = pending ? '' : 'none';
   $('bPass').textContent = P.played === 0 ? 'Passar a vez' : 'Encerrar turno';
-  if (pending) $('hint').textContent = 'Escolha o alvo de ' + BY_ID[pending.id].name + ' no tabuleiro (Esc cancela)';
+  if (pending) $('hint').textContent = 'Escolha o alvo de ' + BY_ID[pending.id].name + ' no tabuleiro';
   else if (!cfg.humans[G.turn] && G.winner == null) $('hint').textContent = G.P[G.turn].name + ' está jogando…';
-  else if (mine) $('hint').textContent = E.actionsLeft(G, vp) > 0 ? 'Sua vez: escolha uma carta (poder gasto = custo).' : 'Resolvendo o turno…';
+  else if (mine) $('hint').textContent = E.actionsLeft(G, vp) > 0 ? 'Sua vez: escolha uma carta.' : 'Resolvendo o turno…';
   else $('hint').textContent = '';
 }
 function renderLog() {
@@ -718,7 +738,7 @@ function fitLayout() {
 window.addEventListener('resize', () => { if (G) fitLayout(); }); window.addEventListener('orientationchange', () => setTimeout(() => { if (G) fitLayout(); }, 200));
 function render() {
   if (!G) return;
-  $('turninfo').textContent = G.winner != null ? 'Fim de jogo' : 'Turno ' + G.n + ' · vez de ' + G.P[G.turn].name;
+  $('turninfo').textContent = G.winner != null ? 'Fim de jogo' : 'Turno ' + G.n + ' · vez de ' + G.P[G.turn].name + serTxt();
   pbar(0); pbar(1); renderBoard(); renderHand(); renderLog(); fitLayout();
   if (G.fx && G.fx.length) { const fx = G.fx; G.fx = []; applyFx(fx); }
 }
@@ -742,8 +762,13 @@ function msgBox(title, sub, btns, rounds) {
   $('mMsg').classList.add('show');
 }
 function hideAll() { ['mSetup', 'mWin', 'mMsg', 'mClass', 'mRules'].forEach(m => $(m).classList.remove('show')); }
-(function () { const im = new Image(); im.onload = () => { const m = document.getElementById('menu'); if (m) m.classList.add('wp'); }; im.src = 'imagens/wallpaper.png'; })();
+(function () { [['wp', 'wallpaper.png'], ['wpm', 'wallpapermobile.png']].forEach(([c, f]) => { const im = new Image(); im.onload = () => { const m = document.getElementById('menu'); if (m) m.classList.add(c); }; im.src = 'imagens/' + f; }); })();
+/* fundos do campo: imagens/background1.png, background2.png, ... (sorteia um por rodada) */
+var BGS = [];
+(function probe(i) { const im = new Image(); im.onload = () => { BGS.push('imagens/background' + i + '.png'); if (i < 60) probe(i + 1); }; im.onerror = () => {}; im.src = 'imagens/background' + i + '.png'; })(1);
+function pickBoardBg() { const b = $('board'); if (!b) return; if (!BGS.length) { b.style.background = ''; return; } const u = BGS[Math.floor(Math.random() * BGS.length)]; b.style.background = 'linear-gradient(rgba(8,10,14,.18), rgba(8,10,14,.18)), url(' + u + ') center / cover no-repeat'; }
 function showMenu() {
+  SER = null;
   musicOff();
   clearTimeout(timer); closeOv(); hideAll(); pvpLeave(); busy = false; G = null; clk = null;
   mode = 'vs'; S = 0; $('menu').classList.add('show');
@@ -752,7 +777,7 @@ function showMenu() {
 document.querySelectorAll('.mopt').forEach(b => b.onclick = () => {
   const m = b.dataset.m;
   if (m === 'vs') { mode = 'vs'; $('menu').classList.remove('show'); $('mSetup').classList.add('show'); }
-  else if (m === 'camp') pickClass({ title: 'Campanha: escolha sua classe', sub: 'Você enfrentará 8 inimigos de classes diferentes da sua, em ordem sorteada.', ok: 'Iniciar campanha', onOk: cls => campNew(cls), onBack: () => {} });
+  else if (m === 'camp') pickClass({ title: 'Campanha: escolha sua classe', sub: 'Desafio Arcade contra 8 oponentes.', ok: 'Iniciar campanha', onOk: cls => campNew(cls), onBack: () => {} });
   else if (m === 'dex') openDex();
   else pickClass({ title: 'PVP Online: escolha sua classe', sub: 'Sua classe só é revelada ao oponente quando os dois estiverem conectados.', room: true, ok: 'Entrar na sala', onOk: (cls, room) => pvpJoin(room, cls), onBack: () => {} });
 });
@@ -764,7 +789,7 @@ $('mRules').style.zIndex = 80;
 let clsSel = null, clsOpts = null;
 function pickClass(o) {
   clsOpts = o; clsSel = null; $('clsTitle').textContent = o.title; $('clsSub').textContent = o.sub || ''; $('clsOk').textContent = o.ok || 'Confirmar'; $('clsOk').disabled = true; $('clsStatus').textContent = '';
-  $('clsRoom').style.display = o.room ? '' : 'none'; $('clsBack').textContent = 'Voltar'; $('clsBack').disabled = false;
+  $('clsRoom').style.display = o.room ? '' : 'none'; $('clsBoRow').style.display = o.room ? '' : 'none'; $('clsBack').textContent = 'Voltar'; $('clsBack').disabled = false;
   const g = $('clsGrid'); g.innerHTML = '';
   CLASSES.forEach(c => { const b = CARDUI.el('div', 'clsb'); b.style.setProperty('--c', SCHOOLS[c.school].color); b.dataset.id = c.id;
     b.innerHTML = '<b>' + c.pt + '</b>';
@@ -787,6 +812,7 @@ $('clsOk').onclick = () => {
 
 /* ---- campanha ---- */
 function campNew(cls) {
+  SER = null;
   const enemies = shuffle(CLASSES.map(c => c.id).filter(id => id !== cls)).slice(0, CAMP_ROUNDS);
   camp = { cls, enemies, round: 1 }; campIntro();
 }
@@ -855,7 +881,7 @@ function pvpData(m) {
   if (!m || typeof m !== 'object') return;
   if (m.t === 'hello' && PV.host) {
     PV.oppCls = m.cls; if (!clsById(m.cls)) return;
-    const st = { t: 'start', seed: (Math.random() * 2 ** 31) | 0, first: Math.random() < .5 ? 0 : 1, classes: [PV.cls, m.cls] };
+    const st = { t: 'start', seed: (Math.random() * 2 ** 31) | 0, first: Math.random() < .5 ? 0 : 1, classes: [PV.cls, m.cls], bo: +$('pBo').value === 3 ? 3 : 1, r: 1, w: [0, 0] };
     PV.conn.send(st); pvpStart(st);
   } else if (m.t === 'start' && !PV.host) { if (m.classes && m.classes.every(clsById)) pvpStart(m); }
   else if (m.t === 'play' || m.t === 'pass') PV.inbox.push(m);
@@ -864,6 +890,7 @@ function pvpData(m) {
 function pvpStart(st) {
   PV.started = true; PV.inbox = []; PV.reMe = PV.reOpp = false; PV.ovWait = false;
   mode = 'pvp'; S = PV.host ? 0 : 1; $('mClass').classList.remove('show');
+  SER = st.bo === 3 ? { w: (st.w || [0, 0]).slice(), r: st.r || 1 } : null;
   startGame({ life: 20, startPower: 0, baseGrowth: 1, compensate: 1, selection: 'random', abilityFree: false, classes: st.classes, first: st.first, seed: st.seed,
     names: [S === 0 ? 'Você' : 'Oponente', S === 1 ? 'Você' : 'Oponente'], humans: [S === 0, S === 1] });
 }
@@ -883,6 +910,17 @@ function pvpEnd() {
   const won = G.winner === S;
   setTimeout(() => {
     if (mode !== 'pvp') return; PV.reMe = false; PV.reOpp = false;
+    if (SER) {
+      const fin = serRecord(), sc = SER.w[S] + ' × ' + SER.w[1 - S];
+      if (!fin) {
+        msgBox('Rodada ' + SER.r + ': ' + (won ? 'você venceu' : 'você perdeu'), 'Placar da série: você ' + sc + ' oponente.<br>A próxima rodada começa em instantes (quem começou antes agora começa depois).', [{ t: 'Menu', fn: showMenu }]);
+        if (PV.host) setTimeout(() => { if (mode !== 'pvp' || !PV.conn || !SER) return; const st = { t: 'start', seed: (Math.random() * 2 ** 31) | 0, first: 1 - cfg.first, classes: [PV.cls, PV.oppCls], bo: 3, r: SER.r + 1, w: SER.w.slice() }; try { PV.conn.send(st); } catch (e) { return; } pvpStart(st); }, 4000);
+        return;
+      }
+      msgBox(won ? 'Você venceu a série!' : 'Você perdeu a série', 'BO3 · você ' + sc + ' oponente',
+        [{ t: 'Revanche', primary: true, fn: () => { PV.reMe = true; netSend({ t: 'rematch' }); pvpRematchCheck(true); } }, { t: 'Ver o tabuleiro', fn: () => {} }, { t: 'Menu', fn: showMenu }]);
+      return;
+    }
     const sub = 'Turno ' + G.n + ' · ' + Math.max(0, G.P[S].hp) + ' × ' + Math.max(0, G.P[1 - S].hp);
     const show = () => msgBox(won ? 'Você venceu!' : 'Você perdeu', sub, [{ t: 'Revanche', primary: true, fn: () => { PV.reMe = true; netSend({ t: 'rematch' }); pvpRematchCheck(true); } }, { t: 'Ver o tabuleiro', fn: () => {} }, { t: 'Menu', fn: showMenu }]);
     show();
@@ -890,7 +928,7 @@ function pvpEnd() {
 }
 function pvpRematchCheck(mine) {
   if (mine) { pvpStatusToast('Aguardando o oponente aceitar a revanche…'); }
-  if (PV.host && PV.reMe && PV.reOpp) { const st = { t: 'start', seed: (Math.random() * 2 ** 31) | 0, first: Math.random() < .5 ? 0 : 1, classes: [PV.cls, PV.oppCls] }; PV.conn.send(st); pvpStart(st); }
+  if (PV.host && PV.reMe && PV.reOpp) { const st = { t: 'start', seed: (Math.random() * 2 ** 31) | 0, first: Math.random() < .5 ? 0 : 1, classes: [PV.cls, PV.oppCls], bo: +$('pBo').value === 3 ? 3 : 1, r: 1, w: [0, 0] }; PV.conn.send(st); pvpStart(st); }
 }
 function pvpStatusToast(t) { $('hint').textContent = t; }
 
