@@ -56,7 +56,7 @@ function newGame(cfg) {
     const cl = CLASSES.find(c => c.id === cfg.classes[i]);
     const pow = {}; ELEMENTS.forEach(e => pow[e] = cfg.startPower); pow[cl.power] = cfg.startPower;
     G.P.push({ i, name: cfg.names[i], cls: cl.id, hp: cfg.life, maxHp: cfg.life, pow, hand: buildHand(G, cl.id),
-               slots: Array(SL).fill(null), skip: false, left: 1, xs: 0, xc: 0, gt: 0, appr: false, played: 0 });
+               slots: Array(SL).fill(null), skip: false, left: 1, xs: 0, xc: 0, gt: 0, rs: 0, appr: false, played: 0 });
   }
   if (cfg.compensate) { const sec = G.P[1 - cfg.first]; for (const k in sec.pow) sec.pow[k] += cfg.compensate; }
   for (let i = 0; i < 2; i++) if (G.P[i].cls === 'Golem') { const g = mkCr(G, i, 'Golem', 2); g.fresh = false; G.P[i].slots[2] = g; }
@@ -72,6 +72,7 @@ function baseAtk(G, c) {
   if (k.elem) return Math.ceil((G.P[c.owner].pow[k.power] || 0) / 3);
   if (c.id === 'GolemInstructor') return Math.ceil(cs(G, c.owner).length / 3);
   if (c.id === 'Golem') return r3(3 + G.P[c.owner].gt + 2 * count(G, c.owner, 'GolemInstructor') + (c.tu || 0));
+  if (c.id === 'MagicRabbit') return G.P[c.owner].rs || 0;   // 1 de ataque por marca de crescimento
   if (k.oa != null) return r3(k.oa + c.tok);
   return c.a;
 }
@@ -200,6 +201,7 @@ const destroy = (G, c) => kill(G, c, { destroyed: true });
 function summon(G, pi, id, slot, opts) {
   opts = opts || {}; const P = G.P[pi]; if (P.slots[slot]) return null;
   const c = mkCr(G, pi, id, slot); P.slots[slot] = c;
+  if (id === 'MagicRabbit') { const n = P.rs || 0; c.max += n; c.hp += n; c.tok = n; c.rt = -1; }   // volta com as marcas já acumuladas
   const b = B[id];
   if (!opts.noHook && b && b.summon) b.summon(G, c);
   if (!opts.noReact && !c.dead) {
@@ -345,7 +347,7 @@ B.EnragedBeaver = { summon(G, c) { const x = rabbitAtk(G, c.owner); if (x > 0) {
 B.RitualoftheForest = { cast(G, pi) { const x = rabbitAtk(G, pi) + K2('RitualoftheForest').h; healP(G, pi, x); eachO(G, pi, e => healC(G, e, x)); } };
 B.BeeQueen = { summon(G, c) { putTokens(G, c.owner, 'BeeSoldier', [c.slot - 1, c.slot + 1]); }, death(G, c) { abP(G, c, K(c).p.d); } };
 B.BeeSoldier = { death(G, c) { abP(G, c, K(c).p.d); } };
-B.MagicRabbit = { ts(G, c) { c.tok += 1; } };
+B.MagicRabbit = { ts(G, c) { c.rt = (c.rt || 0) + 1; if (c.rt >= 3) { c.rt = 0; const P = G.P[c.owner]; P.rs = (P.rs || 0) + 1; c.tok = P.rs; c.max += 1; c.hp += 1; log(G, '  ' + BY_ID.MagicRabbit.name + ' cresce (marcas: ' + P.rs + ')'); } } };
 // TIME
 B.Timeblazer = { summon(G, c) { neigh(G, c).forEach(n => { n.direct = true; }); } };
 B.Hasten = { cast(G, pi, t) { const a = getAtk(G, t); const src = { kind: 'attack', owner: pi, cr: t }; t.attacked = true; hitP(G, 1 - pi, a, src); eachE(G, pi, e => hitC(G, e, a, src)); } };

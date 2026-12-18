@@ -522,7 +522,7 @@ function dynCtx(k, c, pi) {
   const n = p => G.P[p].slots.filter(Boolean).length;
   let pw = G.P[pi].pow;   // valores X usam o poder no momento da conjuração; só o ataque do Elemental (contínuo) usa o poder restante
   if (!c && k.power && k.elem) { pw = Object.assign({}, pw); pw[k.power] = Math.max(0, (pw[k.power] || 0) - E.costOf(G, pi, k.id)); }
-  return { pow: pw, opp: G.P[1 - pi].pow, nOwn: n(pi), nAll: n(0) + n(1), inst: !!c, tok: c && k.oa != null ? c.tok : null };
+  return { pow: pw, opp: G.P[1 - pi].pow, nOwn: n(pi), nAll: n(0) + n(1), inst: !!c, tok: c && (k.oa != null || k.id === 'MagicRabbit') ? c.tok : null };
 }
 function abilAvail(c) {
   if (!G || G.winner != null) return null; const a = abilOf(BY_ID[c.id]); if (!a) return null;
@@ -587,7 +587,7 @@ function tile(c) {
   d.appendChild(st);
   let ic = ''; if (c.fresh) ic += '💤'; if (c.skip) ic += '🛑'; if (c.direct) ic += '➡';
   if (ic) { const i = CARDUI.el('div', 'ic', ic); i.title = (c.fresh ? 'Recém-invocada. ' : '') + (c.skip ? 'Atordoada: não ataca. ' : '') + (c.direct ? 'Ataca o jogador direto.' : ''); d.appendChild(i); }
-  if (k.oa != null && c.tok > 0) d.appendChild(CARDUI.el('div', 'tok', '🌱' + c.tok));
+  if ((k.oa != null || k.id === 'MagicRabbit') && c.tok > 0) d.appendChild(CARDUI.el('div', 'tok', '🌱' + c.tok));
   bindHover(d, k, c); return d;
 }
 let lastB = null; const summonT = {}, ghostCol = '#c9ccd4';

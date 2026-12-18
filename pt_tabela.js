@@ -192,10 +192,10 @@ RageofSouls:['Fúria das Almas',"Causa ({d} + ⌈poder da Morte do conjurador ÷
 ScrambledLemure:['Lêmure Embaralhado',""],
 EnragedQuartermaster:['Intendente Enfurecido',""],
 DemonApostate:['Demônio Apóstata',"No início do turno do dono, Demônio Apóstata cura {h} de vida do dono e de cada criatura do dono."],
-MagicRabbit:['Coelho Mágico',"A cada turno, o Eremita Louco invoca o Coelho Mágico como habilidade passiva da classe. Só pode haver um Coelho Mágico em jogo. No início do turno do dono, Coelho Mágico ganha 1 ponto de crescimento (ataque = (1 + pontos) ÷ 3, arredondado, no mínimo 1)."],
+MagicRabbit:['Coelho Mágico',"Se não houver um Coelho Mágico em jogo, o Eremita Louco invoca um no início de cada turno do dono. A cada 3 turnos vivo, Coelho Mágico ganha 1 marca de crescimento: +1 de ataque e +1 de vida permanentes. As marcas permanecem mesmo que ele morra."],
 BeeSoldier:['Soldado Abelha',"Quando Soldado Abelha morre, causa {d} de dano ao oponente."],
 Initiate:['Iniciado',"Enquanto Ancião Vampiro estiver em jogo, os Iniciados não sofrem dano."],
-Golem:['Golem',"Golem não sofre dano de feitiços nem de habilidades. Quando Golem morre, é colocado em outra faixa vazia aleatória (com vida cheia) e o dono perde 3 de vida. Ataque = (3 + pontos de crescimento) ÷ 3, arredondado."],
+Golem:['Golem',"Golem não sofre dano de feitiços nem de habilidades. Quando Golem morre, é colocado em outra faixa vazia aleatória (com vida cheia) e o dono perde 4 de vida. Ataque = (3 + pontos de crescimento) ÷ 3, arredondado."],
 ForestSpider:['Aranha da Floresta',""],
 InsanianSoldier:['Soldado Insaniano',""]
 };
