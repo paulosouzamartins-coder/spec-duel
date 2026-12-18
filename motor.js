@@ -58,6 +58,12 @@ function newGame(cfg) {
     G.P.push({ i, name: cfg.names[i], cls: cl.id, hp: cfg.life, maxHp: cfg.life, pow, hand: buildHand(G, cl.id),
                slots: Array(SL).fill(null), skip: false, left: 1, xs: 0, xc: 0, gt: 0, rs: 0, appr: false, played: 0 });
   }
+  if (cfg.startDist) for (const P of G.P) {   // distribuicao inicial: especial 2; basicos 3..6 somando 19 (1o jogador) ou 18 (2o)
+    const firstP = P.i === cfg.first, sp = CLASSES.find(c => c.id === P.cls).power;
+    const el = {}; ELEMENTS.forEach(e => el[e] = 3); let extra = (firstP ? 19 : 18) - 12;
+    while (extra > 0) { const ok = ELEMENTS.filter(e => el[e] < 6); const e = ok[Math.floor(rand(G) * ok.length)]; el[e]++; extra--; }
+    ELEMENTS.forEach(e => P.pow[e] = el[e]); P.pow[sp] = 2;
+  }
   if (cfg.compensate) { const sec = G.P[1 - cfg.first]; for (const k in sec.pow) sec.pow[k] += cfg.compensate; }
   for (let i = 0; i < 2; i++) if (G.P[i].cls === 'Golem') { const g = mkCr(G, i, 'Golem', 2); g.fresh = false; G.P[i].slots[2] = g; }
   log(G, 'Partida iniciada. Começa ' + G.P[G.turn].name + '.');
@@ -361,7 +367,7 @@ B.RageofGod = { cast(G, pi) { const p = K2('RageofGod'); let alive = 0; eachE(G,
 B.AngelofWar = { summon(G, c) { const p = K(c).p; eachE(G, c.owner, e => abC(G, c, e, p.d)); eachO(G, c.owner, e => healC(G, e, p.h)); } };
 // VAMPIRIC
 B.BloodBoil = { cast(G, pi) { let n = 0; eachE(G, pi, e => { spC(G, pi, e, K2('BloodBoil').d); if (e.dead) n++; }); G.P[pi].pow.Blood += n; } };
-B.DevotedServant = { ts(G, c) { c.tok += 1; }, death(G, c) { G.P[c.owner].pow.Blood += getAtk(G, c); } };
+B.DevotedServant = { ts(G, c) { c.rt = (c.rt || 0) + 1; if (c.rt >= 3) { c.rt = 0; c.a += 1; } }, death(G, c) { G.P[c.owner].pow.Blood += getAtk(G, c); } };
 B.VampireElder = { summon(G, c) { putTokens(G, c.owner, 'Initiate', [c.slot - 1, c.slot + 1]); } };
 B.MagisterofBlood = { summon(G, c) { const d = K(c).p.d; abP(G, c, d); eachE(G, c.owner, e => { if (G.P[c.owner].slots[e.slot]) abC(G, c, e, d); }); } };
 // CULT

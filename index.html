@@ -360,7 +360,8 @@
   <ul>
     <li><b>Objetivo:</b> zerar a vida do oponente.</li>
     <li><b>Poderes:</b> cada jogador tem 5 escolas de poder: Fogo, Água, Ar, Terra e a escola da sua classe. Você recebe 4 cartas aleatórias por escola. As cartas nunca acabam: pode jogar a mesma de novo.</li>
-    <li><b>Início do turno:</b> cada poder cresce em 1 (mais bônus de criaturas), depois acontecem os efeitos de "início do turno". O jogador que começa é sorteado e o segundo jogador começa com +1 de poder em tudo.</li>
+    <li><b>Poder inicial:</b> cada jogador começa com 2 de poder na escola da sua classe e entre 3 e 6 em cada um dos quatro elementos básicos (sorteado): 21 pontos no total para quem começa e 20 para o segundo jogador, que recebe +1 em todos os poderes antes do seu primeiro turno.</li>
+    <li><b>Início do turno:</b> cada poder cresce em 1 (mais bônus de criaturas), depois acontecem os efeitos de "início do turno". O jogador que começa é sorteado.</li>
     <li><b>Sua jogada:</b> 1 carta por turno, pagando o custo com o poder da escola (o poder é gasto). Criatura vai para uma faixa vazia (6 faixas); feitiço faz efeito na hora. Na classe Mestre das Feras, usar a habilidade de uma besta também gasta a jogada do turno.</li>
     <li><b>Ataques:</b> depois da carta, todas as suas criaturas atacam, da esquerda para a direita. O atacante bate na criatura da faixa oposta (sem contra-ataque); se a faixa está vazia, bate no jogador. Criaturas recém-invocadas só atacam no turno seguinte (exceções nas cartas).</li>
     <li><b>Fim do turno:</b> acontecem os efeitos de "fim do turno". Se não quiser jogar nada, encerre o turno com o botão.</li>
@@ -394,7 +395,7 @@ function readCfg() {
   try { localStorage.setItem('spec_cfg', JSON.stringify(o)); } catch (e) {}
   const mode = o.fMode;
   return {
-    life: Math.max(5, Math.min(99, +o.fLife || 20)), startPower: 0, baseGrowth: 1, compensate: 1, selection: 'random', abilityFree: false,
+    life: Math.max(5, Math.min(99, +o.fLife || 20)), startPower: 0, startDist: 1, baseGrowth: 1, compensate: 1, selection: 'random', abilityFree: false,
     classes: [o.fC0, o.fC1], first: Math.random() < .5 ? 0 : 1, bo: +o.fBo === 3 ? 3 : 1,
     names: mode === 'ai' ? ['Você', 'IA'] : mode === 'hot' ? ['Jogador 1', 'Jogador 2'] : ['IA 1', 'IA 2'],
     humans: mode === 'ai' ? [true, false] : mode === 'hot' ? [true, true] : [false, false]
@@ -824,7 +825,7 @@ function campIntro() {
 function campFight() {
   const r = camp.round, en = clsById(camp.enemies[r - 1]);
   mode = 'camp'; S = 0;
-  startGame({ life: 20, startPower: 0, baseGrowth: 1, compensate: 1, selection: 'random', abilityFree: false, classes: [camp.cls, en.id], first: Math.random() < .5 ? 0 : 1,
+  startGame({ life: 20, startPower: 0, startDist: 1, baseGrowth: 1, compensate: 1, selection: 'random', abilityFree: false, classes: [camp.cls, en.id], first: Math.random() < .5 ? 0 : 1,
     names: ['Você', en.pt], humans: [true, false] });
 }
 function campEnd() {
@@ -891,7 +892,7 @@ function pvpStart(st) {
   PV.started = true; PV.inbox = []; PV.reMe = PV.reOpp = false; PV.ovWait = false;
   mode = 'pvp'; S = PV.host ? 0 : 1; $('mClass').classList.remove('show');
   SER = st.bo === 3 ? { w: (st.w || [0, 0]).slice(), r: st.r || 1 } : null;
-  startGame({ life: 20, startPower: 0, baseGrowth: 1, compensate: 1, selection: 'random', abilityFree: false, classes: st.classes, first: st.first, seed: st.seed,
+  startGame({ life: 20, startPower: 0, startDist: 1, baseGrowth: 1, compensate: 1, selection: 'random', abilityFree: false, classes: st.classes, first: st.first, seed: st.seed,
     names: [S === 0 ? 'Você' : 'Oponente', S === 1 ? 'Você' : 'Oponente'], humans: [S === 0, S === 1] });
 }
 function netSend(m) { if (mode === 'pvp' && PV.conn && PV.conn.open !== false) { try { PV.conn.send(m); } catch (e) {} } }
