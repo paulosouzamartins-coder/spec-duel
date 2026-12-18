@@ -198,6 +198,8 @@
   .mopt b { font:700 22px var(--serif); color:#f1dfa8; letter-spacing:.06em; }
   .mopt span { color:#b8bdc9; font-size:13px; line-height:1.45; }
   .mfoot { margin-top:22px; }
+  .mcred { margin-top:8px; font-size:11px; line-height:1.35; color:rgba(220,220,235,.62); text-shadow:0 1px 3px #000; }
+  #legalTxt p { margin:0 0 10px; font-size:13px; line-height:1.45; text-align:left; }
   #mClass, #mMsg { z-index:70; }
   #clsGrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:8px; }
   .clsb { text-align:left; padding:8px 10px; border-radius:8px; border:1px solid var(--line); border-left:5px solid var(--c); background:var(--panel2); cursor:pointer; transition:transform .15s, box-shadow .2s, background .2s; }
@@ -335,7 +337,8 @@
     <button class="mopt" data-m="dex"><i>📖</i><b>Cardpedia</b></button>
     <button class="mopt" data-m="pvp"><i>🌐</i><b>PVP Online</b></button>
   </div>
-  <div class="mfoot"><button id="mRulesBtn">Regras e notas</button></div>
+  <div class="mfoot"><button id="mRulesBtn">Regras e notas</button> <button id="mLegalBtn">Aviso legal</button>
+    <div class="mcred">Remake não oficial feito por fãs, inspirado em Spectromancer (Apus Software / Three Donkeys LLC).</div></div>
 </div></div>
 
 <div class="modal" id="mClass"><div class="box" style="max-width:860px">
@@ -355,6 +358,18 @@
 <div class="modal" id="mWin"><div class="box" id="winbox"><h2 id="winTitle"></h2><p id="winSub"></p>
   <div class="row" style="justify-content:center"><button id="bAgain" class="primary">Jogar de novo (mesma config)</button><button id="bSetup2">Configurar</button><button id="bClose">Ver o tabuleiro</button></div></div></div>
 
+<div class="modal" id="mLegal"><div class="box" style="max-width:640px;max-height:88vh;overflow:auto">
+  <h2>Spectromancer Duel</h2>
+  <div id="legalTxt">
+    <p>This is an unofficial, fan-made remake inspired by Spectromancer, originally created by Alexey Stankevich, Richard Garfield, and Skaff Elias (Apus Software / Three Donkeys LLC).</p>
+    <p>All original concepts, names, mechanics, and designs are the intellectual property of the original creators and rights holders of Spectromancer (2008): Alexey Stankevich, Richard Garfield, and Skaff Elias, developed by Apus Software and Three Donkeys LLC.</p>
+    <p>The game has been adapted and simplified for faster gameplay, making it suitable for physical printing and tabletop play. This application serves as a simulator for testing and online gameplay.</p>
+    <p>All newly created artwork was generated using AI and does not incorporate any artwork from the original game.</p>
+    <p>This project is not affiliated with, endorsed by, or sponsored by the original creators or rights holders.</p>
+  </div>
+  <div class="row"><button class="primary" id="bLegalClose">Fechar</button></div>
+</div></div>
+
 <div class="modal" id="mRules"><div class="box">
   <h2>Regras</h2>
   <ul>
@@ -373,6 +388,7 @@
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="dados_cartas.js"></script>
 <script src="motor.js"></script>
+<script src="arte_posicoes.js"></script>
 <script src="cartas_ui.js"></script>
 <script>
 const E = ENGINE, { SCHOOLS, BY_ID, CLASSES, ELEMENTS, fill } = SPEC;
@@ -384,12 +400,26 @@ const pwColor = p => SCHOOLS[PW_SCHOOL[p] || p].color;
 let mode = 'vs', S = 0, camp = null, busy = false, G = null, cfg = null, pending = null, timer = null, speed = 700, lastCfg = null, logShown = 0;
 
 /* ------------------------ configuração ------------------------ */
-['fC0', 'fC1'].forEach((id, i) => {
-  $(id).innerHTML = CLASSES.map(c => '<option value="' + c.id + '">' + c.pt + '</option>').join('');
-  $(id).selectedIndex = i === 0 ? 0 : 1;
-});
+/* classes liberadas para o jogador (as demais só a IA usa por enquanto) */
+const PLAYABLE_IDS = ['Mechanical', 'Control', 'Demonic', 'Beast'];
+const PLAY_CLASSES = CLASSES.filter(c => PLAYABLE_IDS.includes(c.id));
+const HIDDEN_SCHOOLS = new Set(CLASSES.filter(c => !PLAYABLE_IDS.includes(c.id)).map(c => c.school));
+const TOKEN_OK = new Set(['ScrambledLemure', 'EnragedQuartermaster', 'DemonApostate', 'ForestSpider']);
+const dxVisible = k => !HIDDEN_SCHOOLS.has(k.school) && (k.school !== 'Other' || TOKEN_OK.has(k.id));
+function fillClassSel(id, list) {
+  const el = $(id), cur = el.value;
+  el.innerHTML = list.map(c => '<option value="' + c.id + '">' + c.pt + '</option>').join('');
+  el.value = list.some(c => c.id === cur) ? cur : list[id === 'fC1' ? Math.min(1, list.length - 1) : 0].id;
+}
+function refreshClassSel() {
+  const m = $('fMode').value;
+  fillClassSel('fC0', m === 'aivai' ? CLASSES : PLAY_CLASSES);
+  fillClassSel('fC1', m === 'ai' || m === 'aivai' ? CLASSES : PLAY_CLASSES);
+}
 try { const s = JSON.parse(localStorage.getItem('spec_cfg') || 'null'); if (s) for (const k in s) if ($(k)) $(k).value = s[k]; } catch (e) {}
 const FIELDS = ['fMode', 'fC0', 'fC1', 'fLife', 'fBo'];
+$('fMode').addEventListener('change', refreshClassSel);
+{ const sv = {}; FIELDS.forEach(f => sv[f] = $(f).value); refreshClassSel(); ['fC0', 'fC1'].forEach(f => { try { const o = JSON.parse(localStorage.getItem('spec_cfg') || 'null'); if (o && o[f] && [...$(f).options].some(x => x.value === o[f])) $(f).value = o[f]; } catch (e) {} }); }
 function readCfg() {
   const o = {}; FIELDS.forEach(f => o[f] = $(f).value);
   try { localStorage.setItem('spec_cfg', JSON.stringify(o)); } catch (e) {}
@@ -425,6 +455,8 @@ $('bAgain').onclick = () => { const c = Object.assign({}, lastCfg); c.first = Ma
 $('bClose').onclick = () => $('mWin').classList.remove('show');
 $('bRules').onclick = $('bRulesFromSetup').onclick = () => $('mRules').classList.add('show');
 $('bRulesClose').onclick = () => $('mRules').classList.remove('show');
+$('mLegalBtn').onclick = () => $('mLegal').classList.add('show');
+$('bLegalClose').onclick = () => $('mLegal').classList.remove('show');
 $('speed').onchange = () => { speed = +$('speed').value; };
 
 /* ------------------------ fluxo ------------------------ */
@@ -792,7 +824,7 @@ function pickClass(o) {
   clsOpts = o; clsSel = null; $('clsTitle').textContent = o.title; $('clsSub').textContent = o.sub || ''; $('clsOk').textContent = o.ok || 'Confirmar'; $('clsOk').disabled = true; $('clsStatus').textContent = '';
   $('clsRoom').style.display = o.room ? '' : 'none'; $('clsBoRow').style.display = o.room ? '' : 'none'; $('clsBack').textContent = 'Voltar'; $('clsBack').disabled = false;
   const g = $('clsGrid'); g.innerHTML = '';
-  CLASSES.forEach(c => { const b = CARDUI.el('div', 'clsb'); b.style.setProperty('--c', SCHOOLS[c.school].color); b.dataset.id = c.id;
+  PLAY_CLASSES.forEach(c => { const b = CARDUI.el('div', 'clsb'); b.style.setProperty('--c', SCHOOLS[c.school].color); b.dataset.id = c.id;
     b.innerHTML = '<b>' + c.pt + '</b>';
     b.onclick = () => { if ($('clsOk').dataset.lock) return; clsSel = c.id; g.querySelectorAll('.clsb').forEach(x => x.classList.toggle('sel', x === b)); $('clsOk').disabled = false; }; g.appendChild(b); });
   const last = (() => { try { return localStorage.getItem(o.room ? 'spec_pcls' : 'spec_ccls'); } catch (e) { return null; } })();
@@ -960,12 +992,12 @@ function dxBuildFilters() {
     e.onclick = () => { const S_ = DX[set]; S_.has(val) ? S_.delete(val) : S_.add(val); e.classList.toggle('on', S_.has(val)); dxApply(); }; b.appendChild(e); }); };
   mk('dxKinds', [['creature', 'Criatura', null, 'kinds'], ['spell', 'Feitiço', null, 'kinds'], ['ability', 'Habilidade', null, 'kinds']]);
   mk('dxElems', ['Fire', 'Water', 'Air', 'Earth'].map(id => [id, SCHOOLS[id].pt, SCHOOLS[id].color, 'schools']));
-  mk('dxClasses', CLASSES.map(c => [c.school, c.pt, SCHOOLS[c.school].color, 'schools']).concat([['Other', 'Fichas', SCHOOLS.Other ? SCHOOLS.Other.color : '#888', 'schools']]));
+  mk('dxClasses', PLAY_CLASSES.map(c => [c.school, c.pt, SCHOOLS[c.school].color, 'schools']).concat([['Other', 'Fichas', SCHOOLS.Other ? SCHOOLS.Other.color : '#888', 'schools']]));
 }
 function dxApply() {
   const q = norm(DX.q.trim().toLowerCase()), num = v => v === '' ? null : +v, cmin = num(DX.cmin), cmax = num(DX.cmax), amin = num(DX.amin), amax = num(DX.amax), lmin = num(DX.lmin), lmax = num(DX.lmax);
   const inr = (v, a, b) => (a == null && b == null) || (typeof v === 'number' && (a == null || v >= a) && (b == null || v <= b));
-  let L = SPEC.CARDS.filter(k => !dxIsDup(k) && (!q || norm(dxIdx[k.id + k.school] || '').includes(q)) && (!DX.schools.size || DX.schools.has(k.school)) && (!DX.kinds.size || DX.kinds.has(k.kind)) &&
+  let L = SPEC.CARDS.filter(k => dxVisible(k) && !dxIsDup(k) && (!q || norm(dxIdx[k.id + k.school] || '').includes(q)) && (!DX.schools.size || DX.schools.has(k.school)) && (!DX.kinds.size || DX.kinds.has(k.kind)) &&
     inr(k.cost, cmin, cmax) && inr(k.atk, amin, amax) && inr(k.life, lmin, lmax));
   const d = DX.dir, key = { school: k => SCHOOL_ORDER.indexOf(k.school), cost: k => k.cost, name: k => k.name, atk: k => typeof k.atk === 'number' ? k.atk : -1, life: k => typeof k.life === 'number' ? k.life : -1 }[DX.sort];
   L.sort((a, b) => { const x = key(a), y = key(b); const c = typeof x === 'string' ? x.localeCompare(y) : x - y; return d * c || a.cost - b.cost || a.name.localeCompare(b.name); });

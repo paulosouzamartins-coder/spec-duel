@@ -117,10 +117,15 @@ function frameSVG(k, color) {
   return s + '</svg>';
 }
 
+// posicao/zoom da arte (arte_posicoes.js -> window.ARTPOS = { Id: { x, y, z, f } }); x,y em fração da carta, z = zoom, f = espelhar
+function applyArtPos(img, key) {
+  const p = (root.ARTPOS || {})[key];
+  img.style.transform = p ? 'translate(' + ((p.x || 0) * 100) + '%,' + ((p.y || 0) * 100) + '%) scale(' + (p.f ? -(p.z || 1) : (p.z || 1)) + ',' + (p.z || 1) + ')' : '';
+}
 // tenta imagens/Chave.png|jpg|jpeg e depois imagens/ChaveBig.*
 function loadArt(artEl, key, onFound) {
   if (key in artCache) {
-    if (artCache[key]) { const i = new Image(); i.alt = ''; i.src = artCache[key]; artEl.appendChild(i); onFound && onFound(true); }
+    if (artCache[key]) { const i = new Image(); i.alt = ''; i.src = artCache[key]; applyArtPos(i, key); artEl.appendChild(i); onFound && onFound(true); }
     else { artEl.classList.add('missing'); onFound && onFound(false); }
     return;
   }
@@ -128,7 +133,7 @@ function loadArt(artEl, key, onFound) {
   [key, key + 'Big'].forEach(k => EXTS.forEach(e => cands.push('imagens/' + k + '.' + e)));
   const img = new Image(); let i = 0; img.alt = '';
   img.onerror = () => { i++; if (i < cands.length) img.src = cands[i]; else { artCache[key] = null; artEl.classList.add('missing'); img.remove(); onFound && onFound(false); } };
-  img.onload = () => { artCache[key] = img.src; onFound && onFound(true); };
+  img.onload = () => { artCache[key] = img.src; applyArtPos(img, key); onFound && onFound(true); };
   img.src = cands[0];
   artEl.appendChild(img);
 }
@@ -167,5 +172,5 @@ function fitText(scope) {
   });
 }
 
-root.CARDUI = { buildCard, fitText, loadArt, el, textColorFor, artCache };
+root.CARDUI = { buildCard, fitText, loadArt, applyArtPos, el, textColorFor, artCache };
 })(window);

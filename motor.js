@@ -64,7 +64,7 @@ function newGame(cfg) {
     while (extra > 0) { const ok = ELEMENTS.filter(e => el[e] < 6); const e = ok[Math.floor(rand(G) * ok.length)]; el[e]++; extra--; }
     ELEMENTS.forEach(e => P.pow[e] = el[e]); P.pow[sp] = 2;
   }
-  if (cfg.compensate) { const sec = G.P[1 - cfg.first]; for (const k in sec.pow) sec.pow[k] += cfg.compensate; }
+  if (cfg.compensate && !cfg.startDist) { const sec = G.P[1 - cfg.first]; for (const k in sec.pow) sec.pow[k] += cfg.compensate; }
   for (let i = 0; i < 2; i++) if (G.P[i].cls === 'Golem') { const g = mkCr(G, i, 'Golem', 2); g.fresh = false; G.P[i].slots[2] = g; }
   log(G, 'Partida iniciada. Começa ' + G.P[G.turn].name + '.');
   startTurn(G);
@@ -387,7 +387,7 @@ function K2(id) { return BY_ID[id].p; }
 /* ---------------------------- fluxo do turno ---------------------------- */
 function startTurn(G) {
   const pi = G.turn, P = G.P[pi];
-  for (const k in P.pow) P.pow[k] += growth(G, pi, k);
+  if (!(G.cfg.startDist && G.n === 1)) for (const k in P.pow) P.pow[k] += growth(G, pi, k);   // com poder inicial sorteado, o 1o jogador nao cresce no 1o turno
   P.left = 1; P.xs = 0; P.xc = count(G, pi, 'ChronoEngine'); P.appr = false; P.played = 0;
   log(G, '— Turno ' + G.n + ' · ' + P.name + ' —');
   if (P.skip) {

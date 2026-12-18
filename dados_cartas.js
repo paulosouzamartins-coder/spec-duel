@@ -96,7 +96,7 @@ cr('Death','MasterLich','Master Lich',8,3,15,{d:3},"When Master Lich is summoned
 /* ============================ HOLY ============================ */
 cr('Holy','Paladin','Paladin',1,1,3,{h:1},"When Paladin is summoned it heals {h} life to each of its owner's creatures.");
 cr('Holy','Monk','Monk',2,1,5,{},"When Monk dies it increases its owner's Holy power by 2.");
-cr('Holy','HolyGuard','Holy Guard',3,1,8,{},"Holy Guard decreases all damage dealt to its neighboring creatures by 1 (but never below 1).",{adj:'-2 virou -1, com mínimo de 1 de dano.'});
+cr('Holy','HolyGuard','Holy Guard',3,2,7,{},"Holy Guard decreases all damage dealt to its neighboring creatures by 1 (but never below 1).",{adj:'-2 virou -1, com mínimo de 1 de dano.'});
 sp('Holy','DivineJustice','Divine Justice',4,{h:4,d:4},"Divine Justice heals {h} life to target caster's creature and deals {d} damage to each other creature.",{tg:'own'});
 sp('Holy','DivineIntervention','Divine Intervention',5,{h:4},"Divine Intervention increases its caster's Fire, Water, Air and Earth powers by 2, then heals {h} life to its caster.");
 sp('Holy','WrathofGod','Wrath of God',6,{d:4},"Wrath of God deals {d} damage to each of the opponent's creatures, then increases its caster's Holy power by 1 for each of the opponent's creatures that did not die.");
