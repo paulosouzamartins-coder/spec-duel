@@ -166,6 +166,18 @@
   #menu { position:fixed; inset:0; z-index:60; display:none; align-items:center; justify-content:center; padding:16px; overflow:auto;
     background:radial-gradient(900px 600px at 20% 10%, #232a45 0%, transparent 60%), radial-gradient(800px 600px at 90% 100%, #3a2140 0%, transparent 60%), #0b0d12; }
   #menu.show { display:flex; animation:fadein .3s; }
+  /* fundo da tela de titulo: imagens/wallpaper.png (se existir) */
+  #menu.wp { background:#0b0d12 url(imagens/wallpaper.png) center / cover no-repeat; }
+  @media (min-aspect-ratio: 1/1) {
+    #menu.wp { align-items:flex-end; padding:0 16px max(3vh,14px); }
+    #menu.wp .mbox { max-width:340px; margin-bottom:0; }
+    #menu.wp .mlogo, #menu.wp .msub { display:none; }
+    #menu.wp .mopts { display:flex; flex-direction:column; gap:9px; }
+    #menu.wp .mopt { flex-direction:row; justify-content:flex-start; gap:14px; padding:11px 18px; background:linear-gradient(180deg, rgba(30,28,40,.82), rgba(14,14,22,.88)); backdrop-filter:blur(3px); }
+    #menu.wp .mopt:hover { transform:translateX(5px); }
+    #menu.wp .mopt i { font-size:24px; width:30px; } #menu.wp .mopt b { font-size:19px; } #menu.wp .mopt span { display:none; }
+    #menu.wp .mfoot { margin-top:10px; }
+  }
   .mbox { width:100%; max-width:980px; text-align:center; }
   .mlogo { font:800 clamp(30px,6vw,58px)/1 var(--serif); letter-spacing:.12em; color:#f1dfa8; text-shadow:0 0 26px rgba(224,176,64,.4), 0 3px 0 #000; }
   .mlogo small { font-size:.45em; color:var(--gold); margin-left:.4em; letter-spacing:.05em; }
@@ -308,10 +320,10 @@
   <div class="mlogo">SPECTROMANCER</div>
   <div class="msub">Escolha como jogar</div>
   <div class="mopts">
-    <button class="mopt" data-m="camp"><i>⚔</i><b>Campanha</b><span>8 rounds contra classes aleatórias, cada vez mais difíceis. Perdeu, acabou.</span></button>
-    <button class="mopt" data-m="vs"><i>🤖</i><b>VS CPU</b><span>Partida livre contra a IA (ou 2 jogadores na mesma tela), com todas as opções.</span></button>
-    <button class="mopt" data-m="dex"><i>📖</i><b>Cardpedia</b><span>Todas as cartas do jogo, com busca e filtros por classe, custo, ataque e vida.</span></button>
-    <button class="mopt" data-m="pvp"><i>🌐</i><b>PVP Online</b><span>Duelo com outra pessoa: os dois digitam o mesmo número de sala. Vida 20, 60 s por ação.</span></button>
+    <button class="mopt" data-m="camp" title="8 rounds contra classes aleatórias, cada vez mais difíceis. Perdeu, acabou."><i>⚔</i><b>Campanha</b><span>8 rounds contra classes aleatórias, cada vez mais difíceis. Perdeu, acabou.</span></button>
+    <button class="mopt" data-m="vs" title="Partida livre contra a IA (ou 2 jogadores na mesma tela), com todas as opções."><i>🤖</i><b>VS CPU</b><span>Partida livre contra a IA (ou 2 jogadores na mesma tela), com todas as opções.</span></button>
+    <button class="mopt" data-m="dex" title="Todas as cartas do jogo, com busca e filtros por classe, custo, ataque e vida."><i>📖</i><b>Cardpedia</b><span>Todas as cartas do jogo, com busca e filtros por classe, custo, ataque e vida.</span></button>
+    <button class="mopt" data-m="pvp" title="Duelo com outra pessoa: os dois digitam o mesmo número de sala. Vida 20, 60 s por ação."><i>🌐</i><b>PVP Online</b><span>Duelo com outra pessoa: os dois digitam o mesmo número de sala. Vida 20, 60 s por ação.</span></button>
   </div>
   <div class="mfoot"><button id="mRulesBtn">Regras e notas</button></div>
 </div></div>
@@ -730,6 +742,7 @@ function msgBox(title, sub, btns, rounds) {
   $('mMsg').classList.add('show');
 }
 function hideAll() { ['mSetup', 'mWin', 'mMsg', 'mClass', 'mRules'].forEach(m => $(m).classList.remove('show')); }
+(function () { const im = new Image(); im.onload = () => { const m = document.getElementById('menu'); if (m) m.classList.add('wp'); }; im.src = 'imagens/wallpaper.png'; })();
 function showMenu() {
   musicOff();
   clearTimeout(timer); closeOv(); hideAll(); pvpLeave(); busy = false; G = null; clk = null;
