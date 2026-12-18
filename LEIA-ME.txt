@@ -36,3 +36,5 @@ Em todos os modos: cartas aleatorias (4 por escola), quem comeca e sorteado, vid
 
 CELULAR: largura <= 900 px usa layout de uma coluna; toque numa carta para ver a carta grande (botao Jogar).
 BESTAS: ao passar o mouse numa criatura de Bestas aparece tambem a carta de habilidade dela.
+
+CARDPEDIA (menu inicial): todas as cartas do jogo, com busca por nome/texto e filtros por tipo, elemento, classe, custo, ataque e vida; ordenacao e tamanho das cartas; clique numa carta para ver em grande (setas do teclado navegam).

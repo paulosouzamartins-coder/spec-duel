@@ -224,6 +224,29 @@
     .mopt { padding:16px 14px; } .mopt i { font-size:30px; } .msub { margin-bottom:16px; }
     #ov { position:fixed !important; top:0 !important; height:100dvh !important; border-radius:0; z-index:80; } #ov .ovt { font-size:15px; padding:0 8px; }
   }
+
+  /* ===== Cardpedia ===== */
+  #dex { position:fixed; inset:0; z-index:65; display:none; flex-direction:column; background:radial-gradient(900px 500px at 15% 0%, #202640 0%, transparent 60%), #0d0f15; }
+  #dex.show { display:flex; animation:fadein .2s; }
+  .dxbar { display:flex; align-items:center; gap:8px; padding:8px 12px; border-bottom:1px solid var(--line); background:rgba(14,15,22,.95); flex-wrap:wrap; }
+  .dxt { font:800 20px var(--serif); letter-spacing:.1em; color:#f1dfa8; } #dxcount { color:var(--dim); font-size:12px; }
+  #dxfbtn { display:none; } .dxbody { flex:1; min-height:0; display:flex; }
+  #dxf { width:250px; flex:none; overflow-y:auto; padding:10px 12px; border-right:1px solid var(--line); background:rgba(18,19,28,.9); }
+  #dxf h4 { margin:12px 0 5px; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--dim); } #dxf input[type=search], #dxf input[type=number] { width:100%; }
+  .chips { display:flex; flex-wrap:wrap; gap:5px; } .chip { --c:#6c7080; padding:3px 9px; font-size:12px; border-radius:12px; border:1px solid var(--line); border-left:4px solid var(--c); background:var(--panel2); cursor:pointer; transition:background .15s, box-shadow .15s; }
+  .chip:hover { background:#2a2f40; } .chip.on { background:#3a3f58; box-shadow:0 0 0 1px var(--gold), 0 0 10px -2px var(--c); color:#fff; }
+  .rng { display:flex; align-items:center; gap:6px; } .rng input { width:70px !important; text-align:center; } .rng span { color:var(--dim); }
+  #dxgrid { flex:1; min-width:0; overflow-y:auto; padding:10px 8px 40px; display:grid; grid-template-columns:repeat(var(--dc,4),1fr); gap:10px; align-content:start; --dz:.8; }
+  .dxc { cursor:pointer; text-align:center; transition:transform .18s, filter .18s; } .dxc:hover { transform:translateY(-4px) scale(1.02); filter:brightness(1.1); z-index:2; }
+  .dxc .holder { zoom:var(--dz); margin:0 auto; width:fit-content; border-radius:6px; box-shadow:0 6px 14px -6px #000; } .dxn { font-size:11px; color:var(--dim); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .dxs { grid-column:1/-1; height:20px; } .dxempty { grid-column:1/-1; text-align:center; color:var(--dim); padding:40px; }
+  #dxd { position:fixed; inset:0; z-index:72; background:rgba(5,6,10,.9); display:none; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding:8px; }
+  #dxd.show { display:flex; animation:fadein .15s; } .dxdbar { display:flex; align-items:center; gap:10px; color:#ddd; max-width:100%; } .dxdbar button { font-size:18px; padding:4px 14px; } #dxinfo { font-size:13px; text-align:center; }
+  #dxdc { display:flex; gap:12px; align-items:flex-start; justify-content:center; max-width:100%; } #dxdc .holder { zoom:var(--sz,1); border-radius:6px; box-shadow:0 0 28px 4px rgba(0,0,0,.8); }
+  @media (max-width:900px) {
+    #dxfbtn { display:inline-block; } #dxf { display:none; position:absolute; z-index:3; left:0; right:0; top:46px; bottom:0; width:auto; border-right:0; } #dex.fopen #dxf { display:block; }
+    .dxbody { position:relative; } .dxbar { gap:5px; padding:6px 8px; } .dxt { font-size:16px; } .dxbar select { max-width:120px; }
+  }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } #amb { display:none; } }
 </style>
 </head>
@@ -247,6 +270,26 @@
 </div>
 
 <div id="abilfloat"></div>
+
+<div id="dex"><div class="dxbar"><b class="dxt">Cardpedia</b><span id="dxcount"></span><div style="flex:1"></div>
+  <button id="dxfbtn">Filtros</button>
+  <select id="dxsort"><option value="school">Ordenar: escola</option><option value="cost">Ordenar: custo</option><option value="name">Ordenar: nome</option><option value="atk">Ordenar: ataque</option><option value="life">Ordenar: vida</option></select>
+  <button id="dxdir" title="Inverter ordem">↑</button>
+  <select id="dxsize"><option value="p">Pequenas</option><option value="m" selected>Médias</option><option value="g">Grandes</option></select>
+  <button id="dxclose">Voltar</button></div>
+ <div class="dxbody">
+  <aside id="dxf">
+    <input id="dxq" type="search" placeholder="Buscar por nome ou texto…" autocomplete="off">
+    <h4>Tipo</h4><div class="chips" id="dxKinds"></div>
+    <h4>Elementos</h4><div class="chips" id="dxElems"></div>
+    <h4>Classes</h4><div class="chips" id="dxClasses"></div>
+    <h4>Custo</h4><div class="rng"><input id="dxcmin" type="number" min="0" max="20" placeholder="mín"><span>a</span><input id="dxcmax" type="number" min="0" max="20" placeholder="máx"></div>
+    <h4>Ataque</h4><div class="rng"><input id="dxamin" type="number" min="0" placeholder="mín"><span>a</span><input id="dxamax" type="number" min="0" placeholder="máx"></div>
+    <h4>Vida</h4><div class="rng"><input id="dxlmin" type="number" min="0" placeholder="mín"><span>a</span><input id="dxlmax" type="number" min="0" placeholder="máx"></div>
+    <button id="dxclear" style="margin-top:12px;width:100%">Limpar filtros</button>
+  </aside>
+  <main id="dxgrid"></main></div></div>
+<div id="dxd"><div class="dxdbar"><button id="dxprev">‹</button><span id="dxinfo"></span><button id="dxnext">›</button><button id="dxdclose">✕</button></div><div id="dxdc"></div></div>
 <div id="msheet"><div id="sheetcard"></div><div class="why" id="sheetwhy"></div><div class="row" style="justify-content:center"><button id="sheetPlay" class="primary">Jogar</button><button id="sheetClose">Fechar</button></div></div>
 
 <div class="modal" id="mSetup"><div class="box">
@@ -267,6 +310,7 @@
   <div class="mopts">
     <button class="mopt" data-m="camp"><i>⚔</i><b>Campanha</b><span>8 rounds contra classes aleatórias, cada vez mais difíceis. Perdeu, acabou.</span></button>
     <button class="mopt" data-m="vs"><i>🤖</i><b>VS CPU</b><span>Partida livre contra a IA (ou 2 jogadores na mesma tela), com todas as opções.</span></button>
+    <button class="mopt" data-m="dex"><i>📖</i><b>Cardpedia</b><span>Todas as cartas do jogo, com busca e filtros por classe, custo, ataque e vida.</span></button>
     <button class="mopt" data-m="pvp"><i>🌐</i><b>PVP Online</b><span>Duelo com outra pessoa: os dois digitam o mesmo número de sala. Vida 20, 60 s por ação.</span></button>
   </div>
   <div class="mfoot"><button id="mRulesBtn">Regras e notas</button></div>
@@ -690,6 +734,7 @@ document.querySelectorAll('.mopt').forEach(b => b.onclick = () => {
   const m = b.dataset.m;
   if (m === 'vs') { mode = 'vs'; $('menu').classList.remove('show'); $('mSetup').classList.add('show'); }
   else if (m === 'camp') pickClass({ title: 'Campanha: escolha sua classe', sub: 'Você enfrentará 8 inimigos de classes diferentes da sua, em ordem sorteada.', ok: 'Iniciar campanha', onOk: cls => campNew(cls), onBack: () => {} });
+  else if (m === 'dex') openDex();
   else pickClass({ title: 'PVP Online: escolha sua classe', sub: 'Sua classe só é revelada ao oponente quando os dois estiverem conectados.', room: true, ok: 'Entrar na sala', onOk: (cls, room) => pvpJoin(room, cls), onBack: () => {} });
 });
 $('bSetupBack').onclick = showMenu;
@@ -842,6 +887,76 @@ setInterval(() => {
   }
 }, 250);
 showMenu();
+</script>
+<script>
+/* ================== Cardpedia ================== */
+const DX = { q: '', schools: new Set(), kinds: new Set(), cmin: '', cmax: '', amin: '', amax: '', lmin: '', lmax: '', sort: 'school', dir: 1, shown: 0, list: [], cur: -1 };
+const DX_STEP = 40, SCHOOL_ORDER = Object.keys(SCHOOLS);
+const dxIsDup = k => k.school === 'Spirit' && BY_ID[k.id].school !== 'Spirit';
+const dxStrip = s => s.replace(/§/g, '').replace(/\n~/g, ' ').replace(/\n/g, ' ');
+const dxText = k => (k.name + ' ' + (k.en || '') + ' ' + k.type + ' ' + dxStrip(SPEC.fill(k, null))).toLowerCase();
+const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+let dxIdx = null;
+function dxBuildFilters() {
+  const mk = (box, items) => { const b = $(box); b.innerHTML = ''; items.forEach(([val, label, color, set]) => { const e = CARDUI.el('button', 'chip', label); if (color) e.style.setProperty('--c', color); e.dataset.v = val;
+    e.onclick = () => { const S_ = DX[set]; S_.has(val) ? S_.delete(val) : S_.add(val); e.classList.toggle('on', S_.has(val)); dxApply(); }; b.appendChild(e); }); };
+  mk('dxKinds', [['creature', 'Criatura', null, 'kinds'], ['spell', 'Feitiço', null, 'kinds'], ['ability', 'Habilidade', null, 'kinds']]);
+  mk('dxElems', ['Fire', 'Water', 'Air', 'Earth'].map(id => [id, SCHOOLS[id].pt, SCHOOLS[id].color, 'schools']));
+  mk('dxClasses', CLASSES.map(c => [c.school, c.pt, SCHOOLS[c.school].color, 'schools']).concat([['Other', 'Fichas', SCHOOLS.Other ? SCHOOLS.Other.color : '#888', 'schools']]));
+}
+function dxApply() {
+  const q = norm(DX.q.trim().toLowerCase()), num = v => v === '' ? null : +v, cmin = num(DX.cmin), cmax = num(DX.cmax), amin = num(DX.amin), amax = num(DX.amax), lmin = num(DX.lmin), lmax = num(DX.lmax);
+  const inr = (v, a, b) => (a == null && b == null) || (typeof v === 'number' && (a == null || v >= a) && (b == null || v <= b));
+  let L = SPEC.CARDS.filter(k => !dxIsDup(k) && (!q || norm(dxIdx[k.id + k.school] || '').includes(q)) && (!DX.schools.size || DX.schools.has(k.school)) && (!DX.kinds.size || DX.kinds.has(k.kind)) &&
+    inr(k.cost, cmin, cmax) && inr(k.atk, amin, amax) && inr(k.life, lmin, lmax));
+  const d = DX.dir, key = { school: k => SCHOOL_ORDER.indexOf(k.school), cost: k => k.cost, name: k => k.name, atk: k => typeof k.atk === 'number' ? k.atk : -1, life: k => typeof k.life === 'number' ? k.life : -1 }[DX.sort];
+  L.sort((a, b) => { const x = key(a), y = key(b); const c = typeof x === 'string' ? x.localeCompare(y) : x - y; return d * c || a.cost - b.cost || a.name.localeCompare(b.name); });
+  DX.list = L; DX.shown = 0; $('dxgrid').innerHTML = ''; $('dxcount').textContent = L.length + ' cartas';
+  $('dxgrid').scrollTop = 0; dxMore();
+  if (!L.length) $('dxgrid').innerHTML = '<div class="dxempty">Nenhuma carta com esses filtros.</div>';
+}
+function dxMore() {
+  const g = $('dxgrid'), end = Math.min(DX.list.length, DX.shown + DX_STEP), from = DX.shown; if (from >= end) return;
+  const sentinel = g.querySelector('.dxs'); if (sentinel) sentinel.remove();
+  for (let i = from; i < end; i++) { const k = DX.list[i], w = CARDUI.el('div', 'dxc'); w.title = k.name; const h = CARDUI.el('div', 'holder'); h.appendChild(CARDUI.buildCard(k)); w.appendChild(h);
+    const cap = CARDUI.el('div', 'dxn', k.name); w.appendChild(cap); w.onclick = () => dxOpen(i); g.appendChild(w); }
+  DX.shown = end; CARDUI.fitText(g);
+  if (end < DX.list.length) { const s = CARDUI.el('div', 'dxs'); g.appendChild(s); dxObs.observe(s); }
+}
+const dxObs = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) dxMore(); }, { root: null, rootMargin: '600px' });
+function dxZoom() {
+  const W = innerWidth, sz = $('dxsize').value, g = $('dxgrid').clientWidth || W; let cols;
+  if (W <= 900) cols = sz === 'g' ? 1 : sz === 'p' ? 3 : 2; else cols = Math.max(2, Math.floor(g / ({ p: 150, m: 200, g: 270 }[sz] || 200)));
+  const gap = 10, z = Math.max(.3, ((g - 16 - gap * (cols - 1)) / cols) / 238);
+  $('dxgrid').style.setProperty('--dz', z.toFixed(3)); $('dxgrid').style.setProperty('--dc', cols);
+}
+function dxOpen(i) {
+  DX.cur = i; const k = DX.list[i]; if (!k) return; const box = $('dxdc'); box.innerHTML = '';
+  const ab = abilOf(k), cards = [k].concat(ab ? [ab] : []);
+  const z = Math.max(.6, Math.min(1.9, (innerWidth - 40 - (cards.length - 1) * 12) / (238 * cards.length), (innerHeight - 130) / 333));
+  box.style.setProperty('--sz', z.toFixed(2));
+  cards.forEach(c => { const h = CARDUI.el('div', 'holder'); h.appendChild(CARDUI.buildCard(c)); box.appendChild(h); });
+  $('dxinfo').textContent = (i + 1) + ' / ' + DX.list.length + ' · ' + k.name + (k.en && k.en !== k.name ? ' (' + k.en + ')' : '');
+  $('dxd').classList.add('show'); CARDUI.fitText(box);
+}
+function dxStep(d) { const n = DX.cur + d; if (n >= 0 && n < DX.list.length) dxOpen(n); }
+function openDex() {
+  if (!dxIdx) { dxIdx = {}; SPEC.CARDS.forEach(k => dxIdx[k.id + k.school] = dxText(k)); dxBuildFilters(); }
+  $('menu').classList.remove('show'); $('dex').classList.add('show'); dxZoom(); dxApply();
+}
+function closeDex() { $('dxd').classList.remove('show'); $('dex').classList.remove('show'); $('menu').classList.add('show'); }
+const dxIn = (id, key, ev) => { const e = $(id); e.oninput = () => { DX[key] = e.value; dxApply(); }; };
+dxIn('dxq', 'q'); dxIn('dxcmin', 'cmin'); dxIn('dxcmax', 'cmax'); dxIn('dxamin', 'amin'); dxIn('dxamax', 'amax'); dxIn('dxlmin', 'lmin'); dxIn('dxlmax', 'lmax');
+$('dxsort').onchange = () => { DX.sort = $('dxsort').value; dxApply(); };
+$('dxdir').onclick = () => { DX.dir *= -1; $('dxdir').textContent = DX.dir > 0 ? '↑' : '↓'; dxApply(); };
+$('dxsize').onchange = () => { dxZoom(); };
+$('dxclear').onclick = () => { Object.assign(DX, { q: '', cmin: '', cmax: '', amin: '', amax: '', lmin: '', lmax: '' }); DX.schools.clear(); DX.kinds.clear(); document.querySelectorAll('#dxf input').forEach(e => e.value = ''); document.querySelectorAll('#dxf .chip.on').forEach(e => e.classList.remove('on')); dxApply(); };
+$('dxclose').onclick = closeDex; $('dxfbtn').onclick = () => $('dex').classList.toggle('fopen');
+$('dxdclose').onclick = () => $('dxd').classList.remove('show'); $('dxprev').onclick = () => dxStep(-1); $('dxnext').onclick = () => dxStep(1);
+$('dxd').onclick = e => { if (e.target === $('dxd') || e.target === $('dxdc')) $('dxd').classList.remove('show'); };
+document.addEventListener('keydown', e => { if (!$('dex').classList.contains('show')) return; const open = $('dxd').classList.contains('show');
+  if (e.key === 'Escape') { open ? $('dxd').classList.remove('show') : closeDex(); } else if (open && e.key === 'ArrowLeft') dxStep(-1); else if (open && e.key === 'ArrowRight') dxStep(1); });
+window.addEventListener('resize', () => { if ($('dex').classList.contains('show')) dxZoom(); });
 </script>
 </body>
 </html>
